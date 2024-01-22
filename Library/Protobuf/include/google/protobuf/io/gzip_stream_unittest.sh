@@ -1,4 +1,4 @@
-﻿#!/bin/sh -x
+#!/bin/sh -x
 #
 # Protocol Buffers - Google's data interchange format
 # Copyright 2009 Google Inc.  All rights reserved.

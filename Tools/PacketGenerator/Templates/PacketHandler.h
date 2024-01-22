@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "Protocol.pb.h"
 
 using PacketHandlerFunc = std::function<bool(PacketSessionRef&, BYTE*, int32)>;
@@ -34,7 +34,7 @@ public:
 	static bool HandlePacket(PacketSessionRef& session, BYTE* buffer, int32 len)
 	{
 		PacketHeader* header = reinterpret_cast<PacketHeader*>(buffer);
-		return GPacketHandler[header->id_](session, buffer, len);
+		return GPacketHandler[header->id](session, buffer, len);
 	}
 
 {%- for packet in parser.send_packet %}

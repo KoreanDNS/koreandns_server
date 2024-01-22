@@ -1,4 +1,4 @@
-﻿// Protocol Buffers - Google's data interchange format
+// Protocol Buffers - Google's data interchange format
 // Copyright 2008 Google Inc.  All rights reserved.
 // https://developers.google.com/protocol-buffers/
 //
@@ -439,12 +439,12 @@ TEST_F(JsonStreamParserTest, ObjectValues) {
 
 
 TEST_F(JsonStreamParserTest, RejectNonUtf8WhenNotCoerced) {
-  StringPiece json = "{\"address\":\xFF\"?淚?漏瘻 23, 淚鬧???, ?漏淚??\"}";
+  StringPiece json = "{\"address\":\xFF\"חרושת 23, רעננה, ישראל\"}";
   for (int i = 0; i <= json.length(); ++i) {
     DoErrorTest(json, i, "Encountered non UTF-8 code points.",
                 ParseErrorType::NON_UTF_8);
   }
-  json = "{\"address\": \"?淚?漏瘻 23,\xFF淚鬧???, ?漏淚??\"}";
+  json = "{\"address\": \"חרושת 23,\xFFרעננה, ישראל\"}";
   for (int i = 0; i <= json.length(); ++i) {
     DoErrorTest(json, i, "Encountered non UTF-8 code points.",
                 ParseErrorType::NON_UTF_8);

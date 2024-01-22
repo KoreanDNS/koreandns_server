@@ -1,4 +1,4 @@
-﻿optional_int32: 101
+optional_int32: 101
 optional_int64: 102
 optional_uint32: 103
 optional_uint64: 104

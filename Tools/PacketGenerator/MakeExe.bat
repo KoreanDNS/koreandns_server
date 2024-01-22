@@ -1,4 +1,4 @@
-﻿pushd %~dp0
+pushd %~dp0
 pyinstaller --onefile PacketGenerator.py
 move /Y .\dist\PacketGenerator.exe ..\..\..\BinOut64\GenPackets.exe
 mkdir ..\..\..\BinOut64\Templates

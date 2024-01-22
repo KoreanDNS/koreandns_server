@@ -1,4 +1,4 @@
-﻿map_int32_int32 {
+map_int32_int32 {
   key: 0
   value: 0
 }

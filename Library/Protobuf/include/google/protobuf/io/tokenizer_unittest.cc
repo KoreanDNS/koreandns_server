@@ -1,4 +1,4 @@
-﻿// Protocol Buffers - Google's data interchange format
+// Protocol Buffers - Google's data interchange format
 // Copyright 2008 Google Inc.  All rights reserved.
 // https://developers.google.com/protocol-buffers/
 //
@@ -909,10 +909,10 @@ TEST_F(TokenizerTest, ParseString) {
   // Experiment with Unicode escapes. Here are one-, two- and three-byte Unicode
   // characters.
   Tokenizer::ParseString("'\\u0024\\u00a2\\u20ac\\U00024b62XX'", &output);
-  EXPECT_EQ("$짖?юㄽ?X", output);
+  EXPECT_EQ("$¢€𤭢XX", output);
   // Same thing encoded using UTF16.
   Tokenizer::ParseString("'\\u0024\\u00a2\\u20ac\\ud852\\udf62XX'", &output);
-  EXPECT_EQ("$짖?юㄽ?X", output);
+  EXPECT_EQ("$¢€𤭢XX", output);
   // Here's some broken UTF16; there's a head surrogate with no tail surrogate.
   // We just output this as if it were UTF8; it's not a defined code point, but
   // it has a defined encoding.

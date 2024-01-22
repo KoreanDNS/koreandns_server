@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "Protocol.pb.h"
 
 using PacketHandlerFunc = std::function<bool(PacketSessionRef&, BYTE*, int32)>;
@@ -6,14 +6,12 @@ extern PacketHandlerFunc GPacketHandler[UINT16_MAX];
 
 enum : uint16
 {
-	PACKET_S_TEST = 1000,
-	kServerPacketTest
 };
 
 // Custom Handlers
 bool Handle_INVALID(PacketSessionRef& session, BYTE* buffer, int32 len);
 
-class ServerPacketHandler
+class ClientPacketHandler
 {
 public:
 	static void Initialize()
@@ -25,9 +23,8 @@ public:
 	static bool HandlePacket(PacketSessionRef& session, BYTE* buffer, int32 len)
 	{
 		PacketHeader* header = reinterpret_cast<PacketHeader*>(buffer);
-		return GPacketHandler[header->id_](session, buffer, len);
+		return GPacketHandler[header->id](session, buffer, len);
 	}
-	static SendBufferRef MakeSendBuffer(Protocol::S_TEST& packet) { return MakeSendBuffer(packet, PACKET_S_TEST); }
 
 private:
 	template<typename PacketType, typename ProcessFunc>
@@ -48,8 +45,8 @@ private:
 
 		SendBufferRef sendBuffer	= g_send_buffer_manager_->Open(packetSize);
 		PacketHeader* header		= reinterpret_cast<PacketHeader*>(sendBuffer->Buffer());
-		header->size_				= packetSize;
-		header->id_					= packet_id;
+		header->size				= packetSize;
+		header->id					= packet_id;
 		ASSERT_CRASH(packet.SerializeToArray(&header[1], dataSize));
 		sendBuffer->Close(packetSize);
 

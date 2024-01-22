@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 
 # Updates objectivec_nsobject_methods.h by generating a list of all of the properties
 # and methods on NSObject that Protobufs should not overload from iOS and macOS combined.

@@ -35,8 +35,8 @@ int IocpCore::DoWork()
 
 		if (::GetQueuedCompletionStatus(iocp_handle_, OUT &num_of_bytes, OUT &key, OUT reinterpret_cast<LPOVERLAPPED*>(&iocp_event), INFINITE))
 		{
-			IocpObjectRef iocpObject = iocp_event->owner_;
-			iocpObject->Dispatch(iocp_event, num_of_bytes);
+			IocpObjectRef iocp_object = iocp_event->owner_;
+			iocp_object->Dispatch(iocp_event, num_of_bytes);
 		}
 		else
 		{

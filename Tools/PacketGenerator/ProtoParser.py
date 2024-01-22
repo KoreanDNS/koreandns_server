@@ -1,8 +1,8 @@
-ï»¿class ProtoParser():
+class ProtoParser():
     def __init__(self, start_id, recv_prefix, send_prefix):
-        self.recv_packet = [] # ìˆ˜ì‹  íŒ¨í‚· ëª©ë¡
-        self.send_packet = [] # ì†¡ì‹  íŒ¨í‚· ëª©ë¡
-        self.total_packet = [] # ëª¨ë“  íŒ¨í‚· ëª©ë¡
+        self.recv_packet = [] # ¼ö½Å ÆĞÅ¶ ¸ñ·Ï
+        self.send_packet = [] # ¼Û½Å ÆĞÅ¶ ¸ñ·Ï
+        self.total_packet = [] # ¸ğµç ÆĞÅ¶ ¸ñ·Ï
         self.start_id = start_id
         self.id = start_id
         self.recv_prefix = recv_prefix

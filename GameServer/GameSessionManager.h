@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 using GameSessionRef = std::shared_ptr<class GameSession>;
 

@@ -1,4 +1,4 @@
-﻿[protobuf_unittest.optional_int32_extension]: 101
+[protobuf_unittest.optional_int32_extension]: 101
 [protobuf_unittest.optional_int64_extension]: 102
 [protobuf_unittest.optional_uint32_extension]: 103
 [protobuf_unittest.optional_uint64_extension]: 104
