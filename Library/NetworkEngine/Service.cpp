@@ -59,7 +59,7 @@ void Service::AddSession(SessionRef session)
 	_sessions.insert(session);
 }
 
-HANDLE g_hModuleIOHandle;
+HANDLE GModuleIoHandle;
 
 void Service::ReleaseSession(SessionRef session)
 {
@@ -69,7 +69,7 @@ void Service::ReleaseSession(SessionRef session)
 	--_sessionCount;
 
 #pragma TODO("여기 있지 말고 나중에 지우자. 테스트 용도로 만든 거라서")
-	::PostQueuedCompletionStatus(g_hModuleIOHandle, 0, _sessionCount, nullptr);
+	::PostQueuedCompletionStatus(GModuleIoHandle, 0, _sessionCount, nullptr);
 }
 
 bool Service::RegisterTask(uint32 taskId, BaseIocpService* iocpServiceObject)

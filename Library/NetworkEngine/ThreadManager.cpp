@@ -17,6 +17,6 @@ bool ThreadManager::CreateThread(BaseIocpService* iocpServiceObject, uint32 stac
 
 	ThreadRef newThread = std::make_shared<Thread>(uniqueThreadId);
 	newThread->Create(iocpServiceObject, stackSize, priority);
-	threads_.emplace(uniqueThreadId, newThread);
+	_threads.emplace(uniqueThreadId, newThread);
 	return true;
 }

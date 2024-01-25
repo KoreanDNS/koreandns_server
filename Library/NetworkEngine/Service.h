@@ -22,38 +22,38 @@ using SessionFactory = std::function<SessionRef(void)>;
 class Service : public std::enable_shared_from_this<Service>
 {
 public:
-	Service(ServiceType type, NetworkAddress address, SessionFactory factory, int32 max_session_count = 1);
+	Service(ServiceType type, NetworkAddress address, SessionFactory factory, int32 maxSessionCount = 1);
 	virtual ~Service();
 
 	bool				CreateDefaultTask();
 	virtual bool		Start()	= 0;
-	bool				CanStart() { return session_factory_ != nullptr; }
+	bool				CanStart() { return _sessionFactory != nullptr; }
 
 	virtual void		CloseService();
-	void				SetSessionFactory(SessionFactory func) { session_factory_ = func; }
+	void				SetSessionFactory(SessionFactory func) { _sessionFactory = func; }
 
 	SessionRef			CreateSession();
 	void				AddSession(SessionRef session);
 	void				ReleaseSession(SessionRef session);
-	int32				GetCurrentSessionCount() { return session_count_; }
-	int32				GetMaxSessionCount() { return max_session_count_; }
+	int32				GetCurrentSessionCount() { return _sessionCount; }
+	int32				GetMaxSessionCount() { return _maxSessionCount; }
 
-	ServiceType			GetServiceType() { return type_; }
-	NetworkAddress		GetNetworkAddress() { return network_address_; }
+	ServiceType			GetServiceType() { return _type; }
+	NetworkAddress		GetNetworkAddress() { return _networkAddress; }
 
-	bool				RegisterTask(uint32 task_id, BaseIocpService* iocp_service_object);
-	bool				StartTask(uint32 task_id, uint32 thread_count, uint32 stack_size, int32 priority);
-	bool				AddIocpObjectToTask(IocpObjectRef iocp_object);
+	bool				RegisterTask(uint32 taskId, BaseIocpService* iocpServiceObject);
+	bool				StartTask(uint32 taskId, uint32 threadCount, uint32 stackSize, int32 priority);
+	bool				AddIocpObjectToTask(IocpObjectRef iocpObject);
 
 protected:
-	std::mutex				lock_;
-	ServiceType				type_;
-	NetworkAddress			network_address_;
+	std::mutex				_lock;
+	ServiceType				_type;
+	NetworkAddress			_networkAddress;
 
-	std::set<SessionRef>	sessions_;
-	int32					session_count_;
-	int32					max_session_count_;
-	SessionFactory			session_factory_;
+	std::set<SessionRef>	_sessions;
+	int32					_sessionCount;
+	int32					_maxSessionCount;
+	SessionFactory			_sessionFactory;
 };
 
 /*-----------------
@@ -63,7 +63,7 @@ protected:
 class ClientService : public Service
 {
 public:
-	ClientService(NetworkAddress target_address, SessionFactory factory, int32 max_session_count = 1);
+	ClientService(NetworkAddress targetAddress, SessionFactory factory, int32 maxSessionCount = 1);
 	virtual ~ClientService() {}
 
 	virtual bool	Start() override;
@@ -77,14 +77,14 @@ public:
 class ServerService : public Service
 {
 public:
-	ServerService(NetworkAddress target_address, SessionFactory factory, int32 max_session_count = 1);
+	ServerService(NetworkAddress targetAddress, SessionFactory factory, int32 maxSessionCount = 1);
 	virtual ~ServerService() {}
 
 	virtual bool	Start() override;
 	virtual void	CloseService() override;
 
 private:
-	AccepterRef		accepter_ = nullptr;
+	AccepterRef		_accepter = nullptr;
 };
 
-extern HANDLE g_hModuleIOHandle;
+extern HANDLE GModuleIoHandle;

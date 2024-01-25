@@ -21,7 +21,7 @@ int main(void)
 
 	while (true)
 	{
-		SendBufferRef sendBuffer		= g_send_buffer_manager_->Open();
+		SendBufferRef sendBuffer		= GSendBufferManager->Open();
 
 		Protocol::S_TEST packet;
 		packet.set_attack(2);
@@ -37,7 +37,7 @@ int main(void)
 		::memcpy(&buffer[4], sendData, sizeof(sendData));
 		sendBuffer->Close((sizeof(sendData) + sizeof(PacketHeader)));
 
-		g_game_session_manager.Broadcast(sendBuffer);
+		GGameSessionManager.Broadcast(sendBuffer);
 
 		std::this_thread::sleep_for(std::chrono::milliseconds(250));
 	}

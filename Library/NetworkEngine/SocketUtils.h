@@ -23,9 +23,9 @@ public:
 	static bool		SetRecvBufferSize(SOCKET socket, int32 size);
 	static bool		SetSendBufferSize(SOCKET socket, int32 size);
 	static bool		SetTcpNoDelay(SOCKET socket, bool flag);
-	static bool		SetUpdateAcceptSocket(SOCKET socket, SOCKET listen_socket);
+	static bool		SetUpdateAcceptSocket(SOCKET socket, SOCKET listenSocket);
 
-	static bool		Bind(SOCKET socket, NetworkAddress network_address);
+	static bool		Bind(SOCKET socket, NetworkAddress networkAddress);
 	static bool		BindAnyAddress(SOCKET socket, uint16 port);
 	static bool		Listen(SOCKET socket, int32 backlog = SOMAXCONN);
 	static void		Close(SOCKET& socket);

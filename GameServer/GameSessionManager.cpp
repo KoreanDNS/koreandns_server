@@ -2,26 +2,26 @@
 #include "GameSessionManager.h"
 #include "GameSession.h"
 
-GameSessionManager g_game_session_manager;
+GameSessionManager GGameSessionManager;
 
 #pragma TODO("WRITE_LOCK을 없애고 tbb 비동기를 이용할 수 있는지 확인해보자.")
 void GameSessionManager::Add(GameSessionRef session)
 {
-	std::lock_guard scoped(lock_);
-	sessions_.insert(session);
+	std::lock_guard scoped(_lock);
+	_sessions.insert(session);
 }
 
 void GameSessionManager::Remove(GameSessionRef session)
 {
-	std::lock_guard scoped(lock_);
-	sessions_.erase(session);
+	std::lock_guard scoped(_lock);
+	_sessions.erase(session);
 }
 
-void GameSessionManager::Broadcast(SendBufferRef send_buffer)
+void GameSessionManager::Broadcast(SendBufferRef sendBuffer)
 {
-	std::lock_guard scoped(lock_);
-	for (GameSessionRef session : sessions_)
+	std::lock_guard scoped(_lock);
+	for (GameSessionRef session : _sessions)
 	{
-		session->Send(send_buffer);
+		session->Send(sendBuffer);
 	}
 }

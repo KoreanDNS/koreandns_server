@@ -7,11 +7,11 @@ class GameSessionManager
 public:
 	void Add(GameSessionRef session);
 	void Remove(GameSessionRef session);
-	void Broadcast(SendBufferRef send_buffer);
+	void Broadcast(SendBufferRef sendBuffer);
 
 private:
-	std::mutex					lock_;
-	std::set<GameSessionRef>	sessions_;
+	std::mutex					_lock;
+	std::set<GameSessionRef>	_sessions;
 };
 
-extern GameSessionManager g_game_session_manager;
+extern GameSessionManager GGameSessionManager;

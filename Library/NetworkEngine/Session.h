@@ -24,18 +24,18 @@ public:
 	virtual ~Session();
 
 								/* 외부에서 사용 */
-	void						Send(SendBufferRef send_buffer);
+	void						Send(SendBufferRef sendBuffer);
 	bool						Connect()										{ return RegisterConnect(); }
 	void						Disconnect(const char* cause);
 
-	std::shared_ptr<Service>	GetService()									{ return service_.lock(); }
-	void						SetService(std::shared_ptr<Service> service)	{ service_ = service; }
+	std::shared_ptr<Service>	GetService()									{ return _service.lock(); }
+	void						SetService(std::shared_ptr<Service> service)	{ _service = service; }
 
 								/* 정보 관련 */
-	void						SetNetworkAddress(NetworkAddress address)		{ network_address_ = address; }
-	NetworkAddress				GetAddress()									{ return network_address_; }
-	SOCKET						GetSocket()										{ return socket_; }
-	bool						IsConnected()									{ return connected_; }
+	void						SetNetworkAddress(NetworkAddress address)		{ _networkAddress = address; }
+	NetworkAddress				GetAddress()									{ return _networkAddress; }
+	SOCKET						GetSocket()										{ return _socket; }
+	bool						IsConnected()									{ return _connected; }
 	SessionRef					GetSessionRef()									{ return static_pointer_cast<Session>(shared_from_this()); }
 
 protected:
@@ -47,8 +47,8 @@ protected:
 
 private:
 								/* 인터페이스 구현 */
-	virtual HANDLE				GetHandle()														override { return reinterpret_cast<HANDLE>(socket_); }
-	virtual void				Dispatch(class IocpEvent* iocp_event, int32 num_of_bytes = 0)	override;
+	virtual HANDLE				GetHandle()														override { return reinterpret_cast<HANDLE>(_socket); }
+	virtual void				Dispatch(class IocpEvent* iocpEvent, int32 numOfBytes = 0)	override;
 
 								/* 전송 관련 */
 	bool						RegisterConnect();
@@ -58,31 +58,31 @@ private:
 
 	void						ProcessConnect();
 	void						ProcessDisconnect();
-	void						ProcessRecv(int32 num_of_bytes);
-	void						ProcessSend(int32 num_of_bytes);
+	void						ProcessRecv(int32 numOfBytes);
+	void						ProcessSend(int32 numOfBytes);
 
-	void						HandleError(int32 error_code);
+	void						HandleError(int32 errorCode);
 
 private:
 	using SendQueue = Concurrency::concurrent_queue<SendBufferRef>;
 
-	std::weak_ptr<Service>	service_;
-	SOCKET					socket_;
-	NetworkAddress			network_address_;
-	std::atomic<bool>		connected_;
+	std::weak_ptr<Service>	_service;
+	SOCKET					_socket;
+	NetworkAddress			_networkAddress;
+	std::atomic<bool>		_connected;
 
 							/* 수신 관련 */
 	StreamBuffer			_recvBuffer;
 
 							/* 송신 관련 */
-	SendQueue				send_queue_;
-	ULONG					send_registered_;
+	SendQueue				_sendQueue;
+	ULONG					_sendRegistered;
 
 							/* IocpEvent 재사용 */
-	ConnectEvent			connect_event_;
-	DisconnectEvent			disconnect_event_;
-	RecvEvent				recv_event_;
-	SendEvent				send_event_;
+	ConnectEvent			_connectEvent;
+	DisconnectEvent			_disconnectEvent;
+	RecvEvent				_recvEvent;
+	SendEvent				_sendEvent;
 };
 
 /*-----------------

@@ -14,11 +14,11 @@ public:
 	TaskManager()	= default;
 	~TaskManager()	= default;
 
-	bool				RegisterTask(uint32 task_id, BaseIocpService* iocp_service_object);
-	bool				StartIocpService(uint32 task_id, uint32 thread_count, uint32 stack_size, int priority);
-	TaskRef				GetTask(uint32 task_id) const;
-	BaseIocpService*	GetIocpService(uint32 task_id) const;
+	bool				RegisterTask(uint32 taskId, BaseIocpService* iocpServiceObject);
+	bool				StartIocpService(uint32 taskId, uint32 threadCount, uint32 stackSize, int priority);
+	TaskRef				GetTask(uint32 taskId) const;
+	BaseIocpService*	GetIocpService(uint32 taskId) const;
 
 private:
-	std::unordered_map<uint32, TaskRef> tasks_;
+	std::unordered_map<uint32, TaskRef> _tasks;
 };
