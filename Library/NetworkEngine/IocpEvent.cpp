@@ -6,7 +6,7 @@
 ---------------*/
 
 IocpEvent::IocpEvent(EventType type)
-	: event_type_(type)
+	: _eventType(type)
 {
 	Initialize();
 }
@@ -25,7 +25,7 @@ void IocpEvent::Initialize()
 -----------------*/
 
 ConnectEvent::ConnectEvent()
-	:	IocpEvent(EventType::kConnect)
+	:	IocpEvent(EventType::CONNECT)
 {
 }
 
@@ -34,7 +34,7 @@ ConnectEvent::ConnectEvent()
 ----------------------*/
 
 DisconnectEvent::DisconnectEvent()
-	:	IocpEvent(EventType::kDisconnect)
+	:	IocpEvent(EventType::DISCONNECT)
 {
 }
 
@@ -43,8 +43,8 @@ DisconnectEvent::DisconnectEvent()
 -----------------*/
 
 AcceptEvent::AcceptEvent()
-	:	IocpEvent(EventType::kAccept),
-		session_(nullptr)
+	:	IocpEvent(EventType::ACCEPT),
+		_session(nullptr)
 {
 }
 
@@ -53,7 +53,7 @@ AcceptEvent::AcceptEvent()
 -----------------*/
 
 RecvEvent::RecvEvent()
-	:	IocpEvent(EventType::kRecv)
+	:	IocpEvent(EventType::RECV)
 {
 }
 
@@ -61,6 +61,6 @@ RecvEvent::RecvEvent()
 	SendEvent
 -----------------*/
 SendEvent::SendEvent()
-	:	IocpEvent(EventType::kSend)
+	:	IocpEvent(EventType::SEND)
 {
 }

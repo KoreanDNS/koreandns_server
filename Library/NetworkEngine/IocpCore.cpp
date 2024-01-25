@@ -3,7 +3,7 @@
 #include "IocpCore.h"
 #include "IocpEvent.h"
 
-IocpCore IocpCore::s_iocp_core_;
+IocpCore IocpCore::_SIocpCore;
 
 /*--------------
 	IocpCore
@@ -11,44 +11,44 @@ IocpCore IocpCore::s_iocp_core_;
 
 IocpCore::IocpCore()
 {
-	iocp_handle_ = ::CreateIoCompletionPort(INVALID_HANDLE_VALUE, 0, 0, 0);
-	ASSERT_CRASH(iocp_handle_ != INVALID_HANDLE_VALUE);
+	_iocpHandle = ::CreateIoCompletionPort(INVALID_HANDLE_VALUE, 0, 0, 0);
+	ASSERT_CRASH(_iocpHandle != INVALID_HANDLE_VALUE);
 }
 
 IocpCore::~IocpCore()
 {
-	::CloseHandle(iocp_handle_);
+	::CloseHandle(_iocpHandle);
 }
 
-bool IocpCore::Register(IocpObjectRef iocp_object)
+bool IocpCore::Register(IocpObjectRef iocpObject)
 {
-	return ::CreateIoCompletionPort(iocp_object->GetHandle(), iocp_handle_, /*key*/0, 0);
+	return ::CreateIoCompletionPort(iocpObject->GetHandle(), _iocpHandle, /*key*/0, 0);
 }
 
 int IocpCore::DoWork()
 {
 	while (true)
 	{
-		DWORD		num_of_bytes	= 0;
-		ULONG_PTR	key				= 0;
-		IocpEvent*	iocp_event		= nullptr;
+		DWORD		numOfBytes	= 0;
+		ULONG_PTR	key			= 0;
+		IocpEvent*	iocpEvent	= nullptr;
 
-		if (::GetQueuedCompletionStatus(iocp_handle_, OUT &num_of_bytes, OUT &key, OUT reinterpret_cast<LPOVERLAPPED*>(&iocp_event), INFINITE))
+		if (::GetQueuedCompletionStatus(_iocpHandle, OUT &numOfBytes, OUT &key, OUT reinterpret_cast<LPOVERLAPPED*>(&iocpEvent), INFINITE))
 		{
-			IocpObjectRef iocp_object = iocp_event->owner_;
-			iocp_object->Dispatch(iocp_event, num_of_bytes);
+			IocpObjectRef iocpObject = iocpEvent->_owner;
+			iocpObject->Dispatch(iocpEvent, numOfBytes);
 		}
 		else
 		{
-			int32 err_code = ::WSAGetLastError();
-			switch (err_code)
+			int32 errCode = ::WSAGetLastError();
+			switch (errCode)
 			{
 			case WAIT_TIMEOUT:
 				return false;
 			default:
 				// TODO : 로그 찍기
-				IocpObjectRef iocp_object = iocp_event->owner_;
-				iocp_object->Dispatch(iocp_event, num_of_bytes);
+				IocpObjectRef iocpObject = iocpEvent->_owner;
+				iocpObject->Dispatch(iocpEvent, numOfBytes);
 				break;
 			}
 		}
@@ -67,7 +67,7 @@ int IocpCore::EndWork()
 /*--------------
 	EndlessLoopChecker
 ---------------*/
-EndlessLoopChecker EndlessLoopChecker::s_endless_loop_checker_;
+EndlessLoopChecker EndlessLoopChecker::_SEndlessLoopChecker;
 
 EndlessLoopChecker::EndlessLoopChecker()
 {
@@ -77,7 +77,7 @@ EndlessLoopChecker::~EndlessLoopChecker()
 {
 }
 
-bool EndlessLoopChecker::Register(IocpObjectRef iocp_object)
+bool EndlessLoopChecker::Register(IocpObjectRef iocpObject)
 {
 	return true;
 }

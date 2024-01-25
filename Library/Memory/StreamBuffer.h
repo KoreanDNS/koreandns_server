@@ -3,7 +3,7 @@
 class StreamBuffer
 {
 public:
-	StreamBuffer(int buffer_size = 8192);
+	StreamBuffer(int bufferSize = 8192);
 	virtual ~StreamBuffer();
 
 	char*	GetBufferPtr()			const;
@@ -29,15 +29,15 @@ public:
 	void	ResetReadAndWritePos();
 
 private:
-	int		GetRemainBytesToRead(int read, int write, int buffer_size);
-	int		GetRemainBytesToWrite(int read, int write, int buffer_size);
-	int		GetNotBrokenGetSize(int read, int write, int buffer_size);
-	int		GetNotBrokenPutSize(int read, int write, int buffer_size);
+	int		GetRemainBytesToRead(int read, int write, int bufferSize);
+	int		GetRemainBytesToWrite(int read, int write, int bufferSize);
+	int		GetNotBrokenGetSize(int read, int write, int bufferSize);
+	int		GetNotBrokenPutSize(int read, int write, int bufferSize);
 
 private:
-	char*	buffer_;
-	int		read_pos_;
-	int		write_pos_;
-	int		buffer_size_;
-	int		now_use_size_;
+	char*	_buffer;
+	int		_readPos;
+	int		_writePos;
+	int		_bufferSize;
+	int		_nowUseSize;
 };

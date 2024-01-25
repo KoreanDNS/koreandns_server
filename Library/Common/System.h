@@ -1,5 +1,5 @@
 ﻿#pragma once
 
-extern class TaskManager*		g_task_manager_;
-extern class ThreadManager*		g_thread_manager_;
-extern class SendBufferManager*	g_send_buffer_manager_;
+extern class TaskManager*		GTaskManager;
+extern class ThreadManager*		GThreadManager;
+extern class SendBufferManager*	GSendBufferManager;

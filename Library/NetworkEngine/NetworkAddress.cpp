@@ -3,37 +3,37 @@
 
 NetworkAddress::NetworkAddress()
 {
-	ZeroMemory(&socket_address_, sizeof(SOCKADDR_IN));
+	ZeroMemory(&_socketAddress, sizeof(SOCKADDR_IN));
 }
 
-NetworkAddress::NetworkAddress(SOCKADDR_IN socket_address)
-	: socket_address_(socket_address)
+NetworkAddress::NetworkAddress(SOCKADDR_IN socketAddress)
+	: _socketAddress(socketAddress)
 {
 }
 
 NetworkAddress::NetworkAddress(std::string ip, uint16 port)
 {
-	ZeroMemory(&socket_address_, sizeof(SOCKADDR_IN));
-	socket_address_.sin_family	= AF_INET;
-	socket_address_.sin_addr	= IpToAddress(ip.c_str());
-	socket_address_.sin_port	= ::htons(port);
+	ZeroMemory(&_socketAddress, sizeof(SOCKADDR_IN));
+	_socketAddress.sin_family	= AF_INET;
+	_socketAddress.sin_addr		= IpToAddress(ip.c_str());
+	_socketAddress.sin_port		= ::htons(port);
 }
 
 SOCKADDR_IN& NetworkAddress::GetSocketAddress()
 {
-	return socket_address_;
+	return _socketAddress;
 }
 
 std::string NetworkAddress::GetIpAddress()
 {
 	char buffer[100];
-	::InetNtopA(AF_INET, &socket_address_.sin_addr, buffer, sizeof(buffer));
+	::InetNtopA(AF_INET, &_socketAddress.sin_addr, buffer, sizeof(buffer));
 	return std::string(buffer);
 }
 
 uint16 NetworkAddress::GetPort()
 {
-	return ::ntohs(socket_address_.sin_port);
+	return ::ntohs(_socketAddress.sin_port);
 }
 
 IN_ADDR NetworkAddress::IpToAddress(const char* ip)

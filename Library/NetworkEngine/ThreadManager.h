@@ -13,9 +13,9 @@ public:
 	ThreadManager();
 	~ThreadManager();
 
-	bool CreateThread(BaseIocpService* iocp_service_object, uint32 stack_size, int priority);
+	bool CreateThread(BaseIocpService* iocpServiceObject, uint32 stackSize, int priority);
 
 private:
-	std::unordered_map<uint32, ThreadRef>	threads_;
-	uint32									unique_thread_id_;
+	std::unordered_map<uint32, ThreadRef>	_threads;
+	uint32									_uniqueThreadId;
 };

@@ -4,43 +4,43 @@
 #include "../Common/System.h"
 #include "ThreadManager.h"
 
-Task::Task(uint32 task_id, BaseIocpService* iocp_service_object)
+Task::Task(uint32 taskId, BaseIocpService* iocpServiceObject)
 {
-	task_id_				= task_id;
-	iocp_service_	= iocp_service_object;
+	_taskId			= taskId;
+	_iocpService	= iocpServiceObject;
 }
 
 Task::~Task()
 {
-	task_id_ = 0;
+	_taskId = 0;
 }
 
-bool Task::StartIocpService(uint32 thread_count, uint32 stack_size, int priority)
+bool Task::StartIocpService(uint32 threadCount, uint32 stackSize, int priority)
 {
 #pragma TODO("아직 여기 스레드 카운트 마무리가 안 되었네?")
-	for (uint32 i = 0; i < thread_count; ++i)
-		g_thread_manager_->CreateThread(iocp_service_, stack_size, priority);
+	for (uint32 i = 0; i < threadCount; ++i)
+		GThreadManager->CreateThread(_iocpService, stackSize, priority);
 
 	return true;
 }
 
 uint32 Task::GetID() const
 {
-	return task_id_;
+	return _taskId;
 }
 
 BaseIocpService* Task::GetIocpService() const
 {
-	return iocp_service_;
+	return _iocpService;
 }
 
 bool Task::EnqueuePacket(Packet* packet)
 {
-	task_queue_.Enqueue(packet);
+	_taskQueue.Enqueue(packet);
 	return true;
 }
 
-bool Task::DequeuePacket(Packet*& out_packet, DWORD time_out)
+bool Task::DequeuePacket(OUT Packet*& outPacket, DWORD timeOut)
 {
-	return task_queue_.Dequeue(&out_packet, time_out);
+	return _taskQueue.Dequeue(&outPacket, timeOut);
 }

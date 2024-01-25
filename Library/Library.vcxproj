@@ -31,7 +31,6 @@
     <ClCompile Include="NetworkEngine\IocpCore.cpp" />
     <ClCompile Include="NetworkEngine\IocpEvent.cpp" />
     <ClCompile Include="NetworkEngine\NetworkAddress.cpp" />
-    <ClCompile Include="NetworkEngine\Packet.cpp" />
     <ClCompile Include="NetworkEngine\Service.cpp" />
     <ClCompile Include="NetworkEngine\Session.cpp" />
     <ClCompile Include="NetworkEngine\SessionManager.cpp" />
@@ -51,14 +50,12 @@
     <ClInclude Include="Common\Types.h" />
     <ClInclude Include="Memory\ObjectPool.h" />
     <ClInclude Include="Memory\ObjectPoolTLS.h" />
-    <ClInclude Include="Memory\RefCounting.h" />
     <ClInclude Include="Memory\SendBuffer.h" />
     <ClInclude Include="Memory\StreamBuffer.h" />
     <ClInclude Include="NetworkEngine\IocpCore.h" />
     <ClInclude Include="NetworkEngine\IocpEvent.h" />
     <ClInclude Include="NetworkEngine\Accepter.h" />
     <ClInclude Include="NetworkEngine\NetworkAddress.h" />
-    <ClInclude Include="NetworkEngine\Packet.h" />
     <ClInclude Include="NetworkEngine\Service.h" />
     <ClInclude Include="NetworkEngine\Session.h" />
     <ClInclude Include="NetworkEngine\SessionManager.h" />

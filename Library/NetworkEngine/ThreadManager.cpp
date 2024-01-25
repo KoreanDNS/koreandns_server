@@ -4,19 +4,19 @@
 
 ThreadManager::ThreadManager()
 {
-	unique_thread_id_ = 0;
+	_uniqueThreadId = 0;
 }
 
 ThreadManager::~ThreadManager()
 {
 }
 
-bool ThreadManager::CreateThread(BaseIocpService* iocp_service_object, uint32 stack_size, int priority)
+bool ThreadManager::CreateThread(BaseIocpService* iocpServiceObject, uint32 stackSize, int priority)
 {
-	uint32 unique_thread_id = InterlockedIncrement(&unique_thread_id_);
+	uint32 uniqueThreadId = InterlockedIncrement(&_uniqueThreadId);
 
-	ThreadRef new_thread = std::make_shared<Thread>(unique_thread_id);
-	new_thread->Create(iocp_service_object, stack_size, priority);
-	threads_.emplace(unique_thread_id, new_thread);
+	ThreadRef newThread = std::make_shared<Thread>(uniqueThreadId);
+	newThread->Create(iocpServiceObject, stackSize, priority);
+	threads_.emplace(uniqueThreadId, newThread);
 	return true;
 }

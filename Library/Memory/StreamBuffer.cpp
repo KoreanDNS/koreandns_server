@@ -1,82 +1,82 @@
 ﻿#include "pch.h"
 #include "StreamBuffer.h"
 
-StreamBuffer::StreamBuffer(const int buffer_size)
+StreamBuffer::StreamBuffer(const int bufferSize)
 {
-	buffer_			= reinterpret_cast<char*>(malloc(buffer_size + 1));
-	buffer_size_	= buffer_size;
-	read_pos_		= 0;
-	write_pos_		= 0;
-	now_use_size_	= 0;
+	_buffer		= reinterpret_cast<char*>(malloc(bufferSize + 1));
+	_bufferSize	= bufferSize;
+	_readPos	= 0;
+	_writePos	= 0;
+	_nowUseSize	= 0;
 }
 
 StreamBuffer::~StreamBuffer()
 {
-	free(buffer_);
+	free(_buffer);
 }
 
 char* StreamBuffer::GetBufferPtr() const
 {
-	return buffer_;
+	return _buffer;
 }
 
 char* StreamBuffer::GetReadBufferPtr() const
 {
-	return buffer_ + read_pos_;
+	return _buffer + _readPos;
 }
 
 char* StreamBuffer::GetWriteBufferPtr() const
 {
-	return buffer_ + write_pos_;
+	return _buffer + _writePos;
 }
 
 int StreamBuffer::GetBufferSize() const
 {
-	return buffer_size_;
+	return _bufferSize;
 }
 
 int StreamBuffer::GetRemainBytesToRead() const
 {
-	int read		= read_pos_;
-	int write		= write_pos_;
-	int buffer_size	= buffer_size_;
-	return ((read <= write) ? write - read : buffer_size - read + (write + 1));
+	int read		= _readPos;
+	int write		= _writePos;
+	int bufferSize	= _bufferSize;
+	return ((read <= write) ? write - read : bufferSize - read + (write + 1));
 }
 
 int StreamBuffer::GetReadPos() const
 {
-	return read_pos_;
+	return _readPos;
 }
 
 int StreamBuffer::GetWritePos() const
 {
-	return write_pos_;
+	return _writePos;
 }
 
 int StreamBuffer::GetRemainBytesToWrite() const
 {
-	int read		= read_pos_;
-	int write		= write_pos_;
-	int buffer_size	= buffer_size_;
-	return ((read <= write) ? buffer_size - (write - read) : read - (write + 1));
+	int read		= _readPos;
+	int write		= _writePos;
+	int bufferSize	= _bufferSize;
+	return ((read <= write) ? bufferSize - (write - read) : read - (write + 1));
 }
 
 int StreamBuffer::GetNotBrokenGetSize()
 {
-	int original_read	= read_pos_;
-	int original_write	= write_pos_;
-	int buffer_size		= buffer_size_;
+	int originalRead	= _readPos;
+	int originalWrite	= _writePos;
+	int bufferSize		= _bufferSize;
 
-	int use_size = GetRemainBytesToRead(original_read, original_write, buffer_size);
+	int use_size = GetRemainBytesToRead(originalRead, originalWrite, bufferSize);
 	if (use_size <= 0)
 		return use_size;
 
 	int dequeue_size = use_size;
 
-	if (original_write <= original_read)
+	if (originalWrite <= originalRead)
 	{
-		if ((buffer_size + 1) < (original_read + dequeue_size))
-			dequeue_size = (buffer_size + 1) - original_read;
+		if ((bufferSize + 1) < (originalRead + dequeue_size))
+			dequeue_size = (bufferSize + 1) - originalRead;
 	}
 
 	return dequeue_size;
@@ -84,20 +84,20 @@ int StreamBuffer::GetNotBrokenGetSize()
 
 int StreamBuffer::GetNotBrokenPutSize()
 {
-	int original_read	= read_pos_;
-	int original_write	= write_pos_;
-	int buffer_size		= buffer_size_;
+	int originalRead	= _readPos;
+	int originalWrite	= _writePos;
+	int bufferSize		= _bufferSize;
 
-	int free_size = GetRemainBytesToWrite(original_read, original_write, buffer_size);
+	int free_size = GetRemainBytesToWrite(originalRead, originalWrite, bufferSize);
 	if (free_size <= 0)
 		return free_size;
 
 	int enqueue_size = free_size;
 
-	if (original_read <= original_write)
+	if (originalRead <= originalWrite)
 	{
-		if ((buffer_size + 1) < (original_write + enqueue_size))
-			enqueue_size = (buffer_size + 1) - original_write;
+		if ((bufferSize + 1) < (originalWrite + enqueue_size))
+			enqueue_size = (bufferSize + 1) - originalWrite;
 	}
 
 	return enqueue_size;
@@ -105,248 +105,248 @@ int StreamBuffer::GetNotBrokenPutSize()
 
 int StreamBuffer::Enqueue(char* data, int size)
 {
-	int original_write	= write_pos_;
-	int original_read	= read_pos_;
-	int buffer_size		= buffer_size_;
+	int originalWrite	= _writePos;
+	int originalRead	= _readPos;
+	int bufferSize		= _bufferSize;
 
-	int free_size = GetRemainBytesToWrite(original_read, original_write, buffer_size);
-	if (free_size <= 0)
-		return free_size;
+	int freeSize = GetRemainBytesToWrite(originalRead, originalWrite, bufferSize);
+	if (freeSize <= 0)
+		return freeSize;
 
-	int enqueue_size = free_size;
-	if (size < enqueue_size)
-		enqueue_size = size;
+	int enqueueSize = freeSize;
+	if (size < enqueueSize)
+		enqueueSize = size;
 
-	int split_count = 0;
-	if (original_read <= original_write)
+	int splitCount = 0;
+	if (originalRead <= originalWrite)
 	{
-		if ((buffer_size + 1) < (original_write + enqueue_size))
-			split_count = (original_write + enqueue_size) - (buffer_size + 1);
+		if ((bufferSize + 1) < (originalWrite + enqueueSize))
+			splitCount = (originalWrite + enqueueSize) - (bufferSize + 1);
 	}
 
 	int pos = 0;
-	if (split_count)
+	if (splitCount)
 	{
-		int copy_size = enqueue_size - split_count;
-		memcpy(buffer_ + original_write, data, copy_size);
+		int copy_size = enqueueSize - splitCount;
+		memcpy(_buffer + originalWrite, data, copy_size);
 
 		data += copy_size;
 
-		memcpy(buffer_ + pos, data, split_count);
-		pos += split_count;
+		memcpy(_buffer + pos, data, splitCount);
+		pos += splitCount;
 	}
 	else
 	{
-		memcpy(buffer_ + original_write, data, enqueue_size);
-		original_write += enqueue_size;
+		memcpy(_buffer + originalWrite, data, enqueueSize);
+		originalWrite += enqueueSize;
 
-		if (original_write <= buffer_size)
-			pos = original_write;
+		if (originalWrite <= bufferSize)
+			pos = originalWrite;
 	}
-	write_pos_ = pos;
+	_writePos = pos;
 
 	//now_use_size_ += enqueue_size;
 
-	return enqueue_size;
+	return enqueueSize;
 }
 
 int StreamBuffer::Dequeue(char* data, int size)
 {
-	int original_read	= read_pos_;
-	int original_write	= write_pos_;
-	int buffer_size		= buffer_size_;
+	int originalRead	= _readPos;
+	int originalWrite	= _writePos;
+	int bufferSize		= _bufferSize;
 
-	int use_size = GetRemainBytesToRead(original_read, original_write, buffer_size);
-	if (use_size <= 0)
-		return use_size;
+	int useSize = GetRemainBytesToRead(originalRead, originalWrite, bufferSize);
+	if (useSize <= 0)
+		return useSize;
 
-	int dequeue_size = use_size;
-	if (size < dequeue_size)
-		dequeue_size = size;
+	int dequeueSize = useSize;
+	if (size < dequeueSize)
+		dequeueSize = size;
 
-	int split_count = 0;
-	if (original_write <= original_read)
+	int splitCount = 0;
+	if (originalWrite <= originalRead)
 	{
-		if ((buffer_size + 1) < (original_read + dequeue_size))
-			split_count = (original_read + dequeue_size) - (buffer_size + 1);
+		if ((bufferSize + 1) < (originalRead + dequeueSize))
+			splitCount = (originalRead + dequeueSize) - (bufferSize + 1);
 	}
 
-	if (split_count)
+	if (splitCount)
 	{
-		int copy_size = dequeue_size - split_count;
-		memcpy(data, buffer_ + original_read, copy_size);
+		int copySize = dequeueSize - splitCount;
+		memcpy(data, _buffer + originalRead, copySize);
 
-		data += copy_size;
+		data += copySize;
 
-		original_read = 0;
-		memcpy(data, buffer_ + original_read, split_count);
-		original_read += split_count;
-		read_pos_ = original_read;
+		originalRead = 0;
+		memcpy(data, _buffer + originalRead, splitCount);
+		originalRead += splitCount;
+		_readPos = originalRead;
 	}
 	else
 	{
-		memcpy(data, buffer_ + original_read, dequeue_size);
-		original_read += dequeue_size;
-		read_pos_ = ((buffer_size < original_read) ? 0 : original_read);
+		memcpy(data, _buffer + originalRead, dequeueSize);
+		originalRead += dequeueSize;
+		_readPos = ((bufferSize < originalRead) ? 0 : originalRead);
 	}
 
-	return dequeue_size;
+	return dequeueSize;
 }
 
 int StreamBuffer::Peek(char* data, int size)
 {
-	int original_read	= read_pos_;
-	int original_write	= write_pos_;
-	int buffer_size		= buffer_size_;
+	int originalRead	= _readPos;
+	int originalWrite	= _writePos;
+	int bufferSize		= _bufferSize;
 
-	int use_size = GetRemainBytesToRead(original_read, original_write, buffer_size);
-	if (use_size <= 0)
-		return use_size;
+	int useSize = GetRemainBytesToRead(originalRead, originalWrite, bufferSize);
+	if (useSize <= 0)
+		return useSize;
 
-	int peek_size = use_size;
-	if (size < peek_size)
-		peek_size = size;
+	int peekSize = useSize;
+	if (size < peekSize)
+		peekSize = size;
 
-	int split_count = 0;
-	if (original_write <= original_read)
+	int splitCount = 0;
+	if (originalWrite <= originalRead)
 	{
-		if ((buffer_size + 1) < (original_read + peek_size))
-			split_count = (original_read + peek_size) - (buffer_size + 1);
+		if ((bufferSize + 1) < (originalRead + peekSize))
+			splitCount = (originalRead + peekSize) - (bufferSize + 1);
 	}
 
-	int temp_size = peek_size;
-	if (split_count)
+	int tempSize = peekSize;
+	if (splitCount)
 	{
-		int copy_size = peek_size - split_count;
-		memcpy(data, buffer_ + original_read, copy_size);
+		int copySize = peekSize - splitCount;
+		memcpy(data, _buffer + originalRead, copySize);
 
-		data += copy_size;
+		data += copySize;
 
-		original_read	= 0;
-		temp_size		= split_count;
+		originalRead	= 0;
+		tempSize		= splitCount;
 	}
 
-	memcpy(data, buffer_ + original_read, temp_size);
-	return peek_size;
+	memcpy(data, _buffer + originalRead, tempSize);
+	return peekSize;
 }
 
 int StreamBuffer::MoveReadPos(int size)
 {
-	int original_read	= read_pos_;
-	int original_write	= write_pos_;
-	int buffer_size		= buffer_size_;
+	int originalRead	= _readPos;
+	int originalWrite	= _writePos;
+	int bufferSize		= _bufferSize;
 
-	int use_size = GetRemainBytesToRead(original_read, original_write, buffer_size);
-	if (use_size <= 0)
-		return use_size;
+	int useSize = GetRemainBytesToRead(originalRead, originalWrite, bufferSize);
+	if (useSize <= 0)
+		return useSize;
 
-	int dequeue_size = use_size;
-	if (size < dequeue_size)
-		dequeue_size = size;
+	int dequeueSize = useSize;
+	if (size < dequeueSize)
+		dequeueSize = size;
 
-	int split_count = 0;
-	if (original_write <= original_read)
+	int splitCount = 0;
+	if (originalWrite <= originalRead)
 	{
-		if ((buffer_size + 1) < (original_read + dequeue_size))
-			split_count = (original_read + dequeue_size) - (buffer_size + 1);
+		if ((bufferSize + 1) < (originalRead + dequeueSize))
+			splitCount = (originalRead + dequeueSize) - (bufferSize + 1);
 	}
 
-	if (split_count)
+	if (splitCount)
 	{
-		original_read = 0;
-		original_read += split_count;
-		read_pos_ = original_read;
+		originalRead = 0;
+		originalRead += splitCount;
+		_readPos = originalRead;
 	}
 	else
 	{
-		original_read += dequeue_size;
-		if (buffer_size < original_read)	read_pos_ = 0;
-		else								read_pos_ = original_read;
+		originalRead += dequeueSize;
+		if (bufferSize < originalRead)	_readPos = 0;
+		else							_readPos = originalRead;
 	}
 
-	now_use_size_ -= dequeue_size;
-	return dequeue_size;
+	_nowUseSize -= dequeueSize;
+	return dequeueSize;
 }
 
 int StreamBuffer::MoveWritePos(int size)
 {
-	int original_write	= write_pos_;
-	int original_read	= read_pos_;
-	int buffer_size		= buffer_size_;
+	int originalWrite	= _writePos;
+	int originalRead	= _readPos;
+	int bufferSize		= _bufferSize;
 
-	int free_size = GetRemainBytesToWrite(original_read, original_write, buffer_size);
-	if (free_size <= 0)
-		return free_size;
+	int freeSize = GetRemainBytesToWrite(originalRead, originalWrite, bufferSize);
+	if (freeSize <= 0)
+		return freeSize;
 
-	int enqueue_size = free_size;
-	if (size < enqueue_size)
-		enqueue_size = size;
+	int enqueueSize = freeSize;
+	if (size < enqueueSize)
+		enqueueSize = size;
 
-	int split_count = 0;
-	if (original_read <= original_write)
+	int splitCount = 0;
+	if (originalRead <= originalWrite)
 	{
-		if ((buffer_size + 1) < (original_write + enqueue_size))
-			split_count = (original_write + enqueue_size) - (buffer_size + 1);
+		if ((bufferSize + 1) < (originalWrite + enqueueSize))
+			splitCount = (originalWrite + enqueueSize) - (bufferSize + 1);
 	}
 
-	int pos = split_count;
-	if (0 == split_count)
+	int pos = splitCount;
+	if (0 == splitCount)
 	{
-		pos = original_write + enqueue_size;
-		if (buffer_size < pos)
+		pos = originalWrite + enqueueSize;
+		if (bufferSize < pos)
 			pos = 0;
 	}
-	write_pos_ = pos;
+	_writePos = pos;
 
-	now_use_size_ += enqueue_size;
-	return enqueue_size;
+	_nowUseSize += enqueueSize;
+	return enqueueSize;
 }
 
 void StreamBuffer::ResetReadAndWritePos()
 {
-	read_pos_	= 0;
-	write_pos_	= 0;
+	_readPos	= 0;
+	_writePos	= 0;
 }
 
-int StreamBuffer::GetRemainBytesToRead(int read, int write, int buffer_size)
+int StreamBuffer::GetRemainBytesToRead(int read, int write, int bufferSize)
 {
-	return ((read <= write) ? write - read : buffer_size - read + (write + 1));
+	return ((read <= write) ? write - read : bufferSize - read + (write + 1));
 }
 
-int StreamBuffer::GetRemainBytesToWrite(int read, int write, int buffer_size)
+int StreamBuffer::GetRemainBytesToWrite(int read, int write, int bufferSize)
 {
-	return ((read <= write) ? buffer_size - (write - read) : read - (write + 1));
+	return ((read <= write) ? bufferSize - (write - read) : read - (write + 1));
 }
 
-int StreamBuffer::GetNotBrokenGetSize(int read, int write, int buffer_size)
+int StreamBuffer::GetNotBrokenGetSize(int read, int write, int bufferSize)
 {
-	int use_size = GetRemainBytesToRead(read, write, buffer_size);
-	if (use_size <= 0)
-		return use_size;
+	int useSize = GetRemainBytesToRead(read, write, bufferSize);
+	if (useSize <= 0)
+		return useSize;
 
-	int dequeue_size = use_size;
+	int dequeue_size = useSize;
 
 	if (write <= read)
 	{
-		if ((buffer_size + 1) < (read + dequeue_size))
-			dequeue_size = (buffer_size + 1) - write;
+		if ((bufferSize + 1) < (read + dequeue_size))
+			dequeue_size = (bufferSize + 1) - write;
 	}
 
 	return dequeue_size;
 }
 
-int StreamBuffer::GetNotBrokenPutSize(int read, int write, int buffer_size)
+int StreamBuffer::GetNotBrokenPutSize(int read, int write, int bufferSize)
 {
-	int free_size = GetRemainBytesToWrite(read, write, buffer_size);
-	if (free_size <= 0)
-		return free_size;
+	int freeSize = GetRemainBytesToWrite(read, write, bufferSize);
+	if (freeSize <= 0)
+		return freeSize;
 
-	int enqueue_size = free_size;
+	int enqueue_size = freeSize;
 
 	if (read <= write)
 	{
-		if ((buffer_size + 1) < (write + enqueue_size))
-			enqueue_size = (buffer_size + 1) - write;
+		if ((bufferSize + 1) < (write + enqueue_size))
+			enqueue_size = (bufferSize + 1) - write;
 	}
 
 	return enqueue_size;

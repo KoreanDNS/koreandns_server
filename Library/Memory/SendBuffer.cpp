@@ -1,11 +1,11 @@
 ﻿#include "pch.h"
 #include "SendBuffer.h"
 
-SendBuffer::SendBuffer(SendBufferChunkRef owner, BYTE* buffer, int32 alloc_size)
-	:	owner_(owner),
-		buffer_(buffer),
-		alloc_size_(alloc_size),
-		write_size_(0)
+SendBuffer::SendBuffer(SendBufferChunkRef owner, BYTE* buffer, int32 allocSize)
+	:	_owner(owner),
+		_buffer(buffer),
+		_allocSize(allocSize),
+		_writeSize(0)
 {
 }
 
@@ -13,11 +13,11 @@ SendBuffer::~SendBuffer()
 {
 }
 
-void SendBuffer::Close(uint32 write_size)
+void SendBuffer::Close(uint32 writeSize)
 {
-	ASSERT_CRASH(write_size <= alloc_size_);
-	write_size_ = write_size;
-	owner_->Close(write_size);
+	ASSERT_CRASH(writeSize <= _allocSize);
+	_writeSize = writeSize;
+	_owner->Close(writeSize);
 }
 
 /*--------------------
@@ -25,8 +25,8 @@ void SendBuffer::Close(uint32 write_size)
 --------------------*/
 
 SendBufferChunk::SendBufferChunk()
-	:	open_(false),
-		used_size_(0)
+	:	_open(false),
+		_usedSize(0)
 {
 }
 
@@ -36,27 +36,27 @@ SendBufferChunk::~SendBufferChunk()
 
 void SendBufferChunk::Reset()
 {
-	open_		= false;
-	used_size_	= 0;
+	_open		= false;
+	_usedSize	= 0;
 }
 
-SendBufferRef SendBufferChunk::Open(uint32 alloc_size)
+SendBufferRef SendBufferChunk::Open(uint32 allocSize)
 {
-	ASSERT_CRASH(alloc_size <= kSendBufferChunkSize);
-	ASSERT_CRASH(false == open_);
+	ASSERT_CRASH(allocSize <= SEND_BUFFER_CHUNK_SIZE);
+	ASSERT_CRASH(false == _open);
 
-	if (FreeSize() < alloc_size)
+	if (FreeSize() < allocSize)
 		return nullptr;
 
-	open_ = true;
-	return MakeSharedFromObjectPool<SendBuffer>(shared_from_this(), Buffer(), alloc_size);
+	_open = true;
+	return MakeSharedFromObjectPool<SendBuffer>(shared_from_this(), Buffer(), allocSize);
 }
 
-void SendBufferChunk::Close(uint32 write_size)
+void SendBufferChunk::Close(uint32 writeSize)
 {
-	ASSERT_CRASH(true == open_);
-	open_		= false;
-	used_size_	+= write_size;
+	ASSERT_CRASH(true == _open);
+	_open		= false;
+	_usedSize	+= writeSize;
 }
 
 /*---------------------
@@ -65,34 +65,34 @@ void SendBufferChunk::Close(uint32 write_size)
 
 SendBufferRef SendBufferManager::Open(uint32 size)
 {
-	if (nullptr == tl_send_buffer_chunk)
+	if (nullptr == LSendBufferChunk)
 	{
-		tl_send_buffer_chunk = Pop();
-		tl_send_buffer_chunk->Reset();
+		LSendBufferChunk = Pop();
+		LSendBufferChunk->Reset();
 	}
 
-	ASSERT_CRASH(false == tl_send_buffer_chunk->IsOpen());
+	ASSERT_CRASH(false == LSendBufferChunk->IsOpen());
 
 	// 다 사용했으면 버리고 새거로 교체
-	if (tl_send_buffer_chunk->FreeSize() < size)
+	if (LSendBufferChunk->FreeSize() < size)
 	{
-		tl_send_buffer_chunk = Pop();
-		tl_send_buffer_chunk->Reset();
+		LSendBufferChunk = Pop();
+		LSendBufferChunk->Reset();
 	}
 
-	std::cout << "Free : " << tl_send_buffer_chunk->FreeSize() << std::endl;
-	return tl_send_buffer_chunk->Open(size);
+	std::cout << "Free : " << LSendBufferChunk->FreeSize() << std::endl;
+	return LSendBufferChunk->Open(size);
 }
 
 SendBufferChunkRef SendBufferManager::Pop()
 {
 	std::cout << "Pop SendBufferChunk" << std::endl;
 
-	if (false == send_buffer_chunks_.empty())
+	if (false == _sendBufferChunks.empty())
 	{
-		SendBufferChunkRef send_buffer_chunk;
-		if (send_buffer_chunks_.try_pop(send_buffer_chunk))
-			return send_buffer_chunk;
+		SendBufferChunkRef sendBufferChunk;
+		if (_sendBufferChunks.try_pop(sendBufferChunk))
+			return sendBufferChunk;
 	}
 
 	return SendBufferChunkRef(ObjectPool<SendBufferChunk>::Allocate(), PushGlobal);
@@ -100,11 +100,11 @@ SendBufferChunkRef SendBufferManager::Pop()
 
 void SendBufferManager::Push(SendBufferChunkRef buffer)
 {
-	send_buffer_chunks_.push(buffer);
+	_sendBufferChunks.push(buffer);
 }
 
 void SendBufferManager::PushGlobal(SendBufferChunk* buffer)
 {
 	std::cout << "PushGlobal SendBufferChunk" << std::endl;
-	g_send_buffer_manager_->Push(SendBufferChunkRef(buffer, PushGlobal));
+	GSendBufferManager->Push(SendBufferChunkRef(buffer, PushGlobal));
 }

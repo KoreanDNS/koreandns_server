@@ -7,15 +7,15 @@ LPFN_ACCEPTEX		SocketUtils::AcceptEx		= nullptr;
 
 void SocketUtils::Initialize()
 {
-	WSADATA wsa_data;
-	ASSERT_CRASH(0 == ::WSAStartup(MAKEWORD(2, 2), &wsa_data));
+	WSADATA wsaData;
+	ASSERT_CRASH(0 == ::WSAStartup(MAKEWORD(2, 2), &wsaData));
 
 	/* 런타임에 주소 얻어오는 API */
-	SOCKET dummy_socket = CreateSocket();
-	ASSERT_CRASH(BindWindowsFunction(dummy_socket, WSAID_CONNECTEX,		reinterpret_cast<LPVOID*>(&ConnectEx)));
-	ASSERT_CRASH(BindWindowsFunction(dummy_socket, WSAID_DISCONNECTEX,	reinterpret_cast<LPVOID*>(&DisconnectEx)));
-	ASSERT_CRASH(BindWindowsFunction(dummy_socket, WSAID_ACCEPTEX,		reinterpret_cast<LPVOID*>(&AcceptEx)));
-	Close(dummy_socket);
+	SOCKET dummySocket = CreateSocket();
+	ASSERT_CRASH(BindWindowsFunction(dummySocket, WSAID_CONNECTEX,		reinterpret_cast<LPVOID*>(&ConnectEx)));
+	ASSERT_CRASH(BindWindowsFunction(dummySocket, WSAID_DISCONNECTEX,	reinterpret_cast<LPVOID*>(&DisconnectEx)));
+	ASSERT_CRASH(BindWindowsFunction(dummySocket, WSAID_ACCEPTEX,		reinterpret_cast<LPVOID*>(&AcceptEx)));
+	Close(dummySocket);
 }
 
 void SocketUtils::Clear()
@@ -62,26 +62,26 @@ bool SocketUtils::SetTcpNoDelay(SOCKET socket, bool flag)
 	return SetSocketOption(socket, SOL_SOCKET, TCP_NODELAY, flag);
 }
 
-bool SocketUtils::SetUpdateAcceptSocket(SOCKET socket, SOCKET listen_socket)
+bool SocketUtils::SetUpdateAcceptSocket(SOCKET socket, SOCKET listenSocket)
 {
 	// AcceptEx 함수가 완료되고 허용된 소켓에 SO_UPDATE_ACCEPT_CONTEXT 옵션이 설정되면 getsockname 함수를 사용하여 수락된 소켓과 연결된 로컬 주소를 검색할 수도 있습니다.
 	// 마찬가지로 허용된 소켓과 연결된 원격 주소는 getpeername 함수를 사용하여 검색할 수 있습니다.
-	return SetSocketOption(socket, SOL_SOCKET, SO_UPDATE_ACCEPT_CONTEXT, listen_socket);
+	return SetSocketOption(socket, SOL_SOCKET, SO_UPDATE_ACCEPT_CONTEXT, listenSocket);
 }
 
-bool SocketUtils::Bind(SOCKET socket, NetworkAddress network_address)
+bool SocketUtils::Bind(SOCKET socket, NetworkAddress networkAddress)
 {
-	return SOCKET_ERROR != ::bind(socket, reinterpret_cast<const SOCKADDR*>(&network_address.GetSocketAddress()), sizeof(SOCKADDR_IN));
+	return SOCKET_ERROR != ::bind(socket, reinterpret_cast<const SOCKADDR*>(&networkAddress.GetSocketAddress()), sizeof(SOCKADDR_IN));
 }
 
 bool SocketUtils::BindAnyAddress(SOCKET socket, uint16 port)
 {
-	SOCKADDR_IN my_address;
-	my_address.sin_family		= AF_INET;
-	my_address.sin_addr.s_addr	= ::htonl(INADDR_ANY);
-	my_address.sin_port			= ::htons(port);
+	SOCKADDR_IN myAddress;
+	myAddress.sin_family		= AF_INET;
+	myAddress.sin_addr.s_addr	= ::htonl(INADDR_ANY);
+	myAddress.sin_port			= ::htons(port);
 
-	return SOCKET_ERROR != ::bind(socket, reinterpret_cast<const SOCKADDR*>(&my_address), sizeof(my_address));
+	return SOCKET_ERROR != ::bind(socket, reinterpret_cast<const SOCKADDR*>(&myAddress), sizeof(myAddress));
 }
 
 bool SocketUtils::Listen(SOCKET socket, int32 backlog)

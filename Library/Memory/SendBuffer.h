@@ -11,18 +11,18 @@ class SendBufferChunk;
 class SendBuffer
 {
 public:
-	SendBuffer(SendBufferChunkRef owner, BYTE* buffer, int32 alloc_size);
+	SendBuffer(SendBufferChunkRef owner, BYTE* buffer, int32 allocSize);
 	~SendBuffer();
 
-	BYTE*	Buffer()	{ return buffer_; }
-	int32	WriteSize()	{ return write_size_; }
-	void	Close(uint32 write_size);
+	BYTE*	Buffer()	{ return _buffer; }
+	int32	WriteSize()	{ return _writeSize; }
+	void	Close(uint32 writeSize);
 
 private:
-	SendBufferChunkRef	owner_;
-	BYTE*				buffer_;
-	uint32				alloc_size_;
-	uint32				write_size_;
+	SendBufferChunkRef	_owner;
+	BYTE*				_buffer;
+	uint32				_allocSize;
+	uint32				_writeSize;
 };
 
 /*--------------------
@@ -33,7 +33,7 @@ class SendBufferChunk : public std::enable_shared_from_this<SendBufferChunk>
 {
 	enum
 	{
-		kSendBufferChunkSize = 6000
+		SEND_BUFFER_CHUNK_SIZE = 4096
 	};
 
 public:
@@ -41,17 +41,17 @@ public:
 	~SendBufferChunk();
 
 	void				Reset();
-	SendBufferRef		Open(uint32 alloc_size);
-	void				Close(uint32 write_size);
+	SendBufferRef		Open(uint32 allocSize);
+	void				Close(uint32 writeSize);
 
-	bool				IsOpen()	{ return open_; }
-	BYTE*				Buffer()	{ return &buffer_[used_size_]; }
-	uint32				FreeSize()	{ return static_cast<uint32>(buffer_.size()) - used_size_; }
+	bool				IsOpen()	{ return _open; }
+	BYTE*				Buffer()	{ return &_buffer[_usedSize]; }
+	uint32				FreeSize()	{ return static_cast<uint32>(_buffer.size()) - _usedSize; }
 
 private:
-	std::array<BYTE, kSendBufferChunkSize>	buffer_;
-	bool									open_;
-	uint32									used_size_;
+	std::array<BYTE, SEND_BUFFER_CHUNK_SIZE>	_buffer;
+	bool										_open;
+	uint32										_usedSize;
 };
 
 /*---------------------
@@ -73,5 +73,5 @@ private:
 	static void			PushGlobal(SendBufferChunk* buffer);
 
 private:
-	concurrency::concurrent_queue<SendBufferChunkRef> send_buffer_chunks_;
+	concurrency::concurrent_queue<SendBufferChunkRef> _sendBufferChunks;
 };

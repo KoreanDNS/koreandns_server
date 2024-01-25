@@ -4,7 +4,7 @@ class NetworkAddress
 {
 public:
 	NetworkAddress();
-	NetworkAddress(SOCKADDR_IN socket_address);
+	NetworkAddress(SOCKADDR_IN socketAddress);
 	NetworkAddress(std::string ip, uint16 port);
 
 	~NetworkAddress() = default;
@@ -16,5 +16,5 @@ public:
 	static IN_ADDR	IpToAddress(const char* ip);
 
 private:
-	SOCKADDR_IN	socket_address_;
+	SOCKADDR_IN	_socketAddress;
 };

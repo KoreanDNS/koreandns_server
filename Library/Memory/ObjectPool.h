@@ -11,23 +11,23 @@ public:
 	template<typename... Args>
 	static Type* Allocate(Args&&... args)
 	{
-		SLIST_ENTRY* entry = ::InterlockedPopEntrySList(&header_);
+		SLIST_ENTRY* entry = ::InterlockedPopEntrySList(&_header);
 		if (nullptr == entry)
 		{
 			entry = static_cast<SLIST_ENTRY*>(::_aligned_malloc(sizeof(Type) + sizeof(SLIST_HEADER), 16));
 			new(entry) SLIST_ENTRY;
 
-			InterlockedIncrement(&capacity_count_);
+			InterlockedIncrement(&_capacityCount);
 		}
 		else
 		{
-			InterlockedDecrement(&reservation_count_);
+			InterlockedDecrement(&_reservationCount);
 		}
 
 		Type* data = reinterpret_cast<Type*>(entry + 1);
 		new(data)Type(std::forward<Args>(args)...);
 
-		InterlockedIncrement(&usage_count_);
+		InterlockedIncrement(&_usageCount);
 
 		return data;
 	}
@@ -35,25 +35,25 @@ public:
 	static void Free(Type* obj)
 	{
 		obj->~Type();
-		::InterlockedPushEntrySList(&header_, reinterpret_cast<SLIST_ENTRY*>(obj) - 1);
+		::InterlockedPushEntrySList(&_header, reinterpret_cast<SLIST_ENTRY*>(obj) - 1);
 
-		InterlockedDecrement(&usage_count_);
-		InterlockedIncrement(&reservation_count_);
+		InterlockedDecrement(&_usageCount);
+		InterlockedIncrement(&_reservationCount);
 	}
 
 	static LONG GetCapacityCount()
 	{
-		return capacity_count_;
+		return _capacityCount;
 	}
 
 	static LONG GetReservationCount()
 	{
-		return reservation_count_;
+		return _reservationCount;
 	}
 
 	static LONG GetUsageCount()
 	{
-		return usage_count_;
+		return _usageCount;
 	}
 
 private:
@@ -67,23 +67,23 @@ private:
 	}
 
 private:
-	static SLIST_HEADER	header_;
-	static LONG			capacity_count_;
-	static LONG			reservation_count_;
-	static LONG			usage_count_;
+	static SLIST_HEADER	_header;
+	static LONG			_capacityCount;
+	static LONG			_reservationCount;
+	static LONG			_usageCount;
 };
 
 template<typename Type>
-SLIST_HEADER ObjectPool<Type>::header_;
+SLIST_HEADER ObjectPool<Type>::_header;
 
 template<typename Type>
-LONG ObjectPool<Type>::capacity_count_;
+LONG ObjectPool<Type>::_capacityCount;
 
 template<typename Type>
-LONG ObjectPool<Type>::reservation_count_;
+LONG ObjectPool<Type>::_reservationCount;
 
 template<typename Type>
-LONG ObjectPool<Type>::usage_count_;
+LONG ObjectPool<Type>::_usageCount;
 
 template<typename Type, typename... Args>
 std::shared_ptr<Type> MakeSharedFromObjectPool(Args&&... args)

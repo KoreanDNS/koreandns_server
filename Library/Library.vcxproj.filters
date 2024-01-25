@@ -30,9 +30,6 @@
     <ClCompile Include="NetworkEngine\NetworkAddress.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="NetworkEngine\Packet.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
     <ClCompile Include="NetworkEngine\Service.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -101,9 +98,6 @@
     <ClInclude Include="NetworkEngine\NetworkAddress.h">
       <Filter>Network</Filter>
     </ClInclude>
-    <ClInclude Include="NetworkEngine\Packet.h">
-      <Filter>Network</Filter>
-    </ClInclude>
     <ClInclude Include="NetworkEngine\Service.h">
       <Filter>Network</Filter>
     </ClInclude>
@@ -132,9 +126,6 @@
       <Filter>Memory</Filter>
     </ClInclude>
     <ClInclude Include="Memory\ObjectPoolTLS.h">
-      <Filter>Memory</Filter>
-    </ClInclude>
-    <ClInclude Include="Memory\RefCounting.h">
       <Filter>Memory</Filter>
     </ClInclude>
     <ClInclude Include="Memory\StreamBuffer.h">

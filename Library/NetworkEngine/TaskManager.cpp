@@ -2,45 +2,45 @@
 
 #include "TaskManager.h"
 
-bool TaskManager::RegisterTask(uint32 task_id, BaseIocpService* iocp_service_object)
+bool TaskManager::RegisterTask(uint32 taskId, BaseIocpService* iocpServiceObject)
 {
-	if (tasks_.count(task_id))
+	if (_tasks.count(taskId))
 		return false;
 
-	TaskRef task = MakeSharedFromObjectPool<Task>(task_id, iocp_service_object);
+	TaskRef task = MakeSharedFromObjectPool<Task>(taskId, iocpServiceObject);
 #pragma TODO("임시로.. 여기다가 하;;")
-	iocp_service_object->owner_task_ = task;
+	iocpServiceObject->_ownerTask = task;
 
-	tasks_[task_id] = task;
+	_tasks[taskId] = task;
 	return true;
 }
 
-bool TaskManager::StartIocpService(uint32 task_id, uint32 thread_count, uint32 stack_size, int priority)
+bool TaskManager::StartIocpService(uint32 taskId, uint32 threadCount, uint32 stackSize, int priority)
 {
-	auto task_iterator = tasks_.find(task_id);
-	if (task_iterator == tasks_.end())
+	auto taskIterator = _tasks.find(taskId);
+	if (taskIterator == _tasks.end())
 		return false;
 
-	task_iterator->second->StartIocpService(thread_count, stack_size, priority);
+	taskIterator->second->StartIocpService(threadCount, stackSize, priority);
 
 	return true;
 }
 
-TaskRef TaskManager::GetTask(uint32 task_id) const
+TaskRef TaskManager::GetTask(uint32 taskId) const
 {
 #pragma TODO("너무 반복적으로 많이 task를 찾는 곳이 있다. 나중에 함수로 빼버리자")
-	auto task_iterator = tasks_.find(task_id);
-	if (task_iterator == tasks_.end())
+	auto taskIterator = _tasks.find(taskId);
+	if (taskIterator == _tasks.end())
 		return nullptr;
 
-	return task_iterator->second;
+	return taskIterator->second;
 }
 
-BaseIocpService* TaskManager::GetIocpService(uint32 task_id) const
+BaseIocpService* TaskManager::GetIocpService(uint32 taskId) const
 {
-	auto task_iterator = tasks_.find(task_id);
-	if (task_iterator == tasks_.end())
+	auto taskIterator = _tasks.find(taskId);
+	if (taskIterator == _tasks.end())
 		return nullptr;
 
-	return task_iterator->second->GetIocpService();
+	return taskIterator->second->GetIocpService();
 }

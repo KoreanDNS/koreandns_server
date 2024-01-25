@@ -20,21 +20,21 @@ public:
 public:
 	/* 외부에서 사용 */
 	bool			StartAccept(ServerServiceRef service);
-	void			CloseSocket()			{ SocketUtils::Close(socket_); }
+	void			CloseSocket()			{ SocketUtils::Close(_socket); }
 
 public:
 	/* 인터페이스 구현 */
-	virtual HANDLE	GetHandle() override	{ return reinterpret_cast<HANDLE>(socket_); }
-	virtual void	Dispatch(class IocpEvent* iocp_event, int32 num_of_bytes = 0) override;
+	virtual HANDLE	GetHandle() override	{ return reinterpret_cast<HANDLE>(_socket); }
+	virtual void	Dispatch(class IocpEvent* iocpEvent, int32 numOfBytes = 0) override;
 
 private:
 	/* 수신 관련 */
-	void			RegisterAccept(AcceptEvent* accept_event);
-	void			ProcessAccept(AcceptEvent* accept_event);
+	void			RegisterAccept(AcceptEvent* acceptEvent);
+	void			ProcessAccept(AcceptEvent* acceptEvent);
 
 protected:
-	SOCKET						socket_;
-	std::vector<AcceptEvent*>	accept_events_;
-	ServerServiceRef			service_;
+	SOCKET						_socket;
+	std::vector<AcceptEvent*>	_acceptEvents;
+	ServerServiceRef			_service;
 };
 

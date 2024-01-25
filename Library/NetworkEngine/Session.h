@@ -72,7 +72,9 @@ private:
 	std::atomic<bool>		connected_;
 
 							/* 수신 관련 */
-	StreamBuffer			recv_buffer_;
+	StreamBuffer			_recvBuffer;
+
+							/* 송신 관련 */
 	SendQueue				send_queue_;
 	ULONG					send_registered_;
 

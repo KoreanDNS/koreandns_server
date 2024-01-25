@@ -4,11 +4,11 @@ class Session;
 
 enum class EventType : uint8
 {
-	kConnect, // ServiceType::Client만 사용됨
-	kDisconnect,
-	kAccept,
-	kRecv,
-	kSend
+	CONNECT, // ServiceType::Client만 사용됨
+	DISCONNECT,
+	ACCEPT,
+	RECV,
+	SEND
 };
 
 /*--------------
@@ -23,8 +23,8 @@ public:
 	void Initialize();
 
 public:
-	EventType		event_type_;
-	IocpObjectRef	owner_;
+	EventType		_eventType;
+	IocpObjectRef	_owner;
 };
 
 /*----------------
@@ -57,7 +57,7 @@ public:
 	AcceptEvent();
 
 public:
-	SessionRef	session_;
+	SessionRef	_session;
 };
 
 /*----------------
@@ -81,5 +81,5 @@ public:
 
 public:
 #pragma TODO("여기 나중에 확인 필요")
-	std::vector<SendBufferRef> send_buffers_;
+	std::vector<SendBufferRef> _sendBuffers;
 };
