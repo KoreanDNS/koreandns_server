@@ -7,7 +7,7 @@ extern PacketHandlerFunc GPacketHandler[UINT16_MAX];
 enum : uint16
 {
 {%- for packet in parser.total_packet %}
-	kPacket{{packet.name}} = {{packet.id}},
+	PACKET_{{packet.name}} = {{packet.id}},
 {%- endfor %}
 };
 
@@ -27,7 +27,7 @@ public:
 			GPacketHandler[i] = Handle_INVALID;
 
 {%- for packet in parser.recv_packet %}
-		GPacketHandler[kPacket{{packet.name}}] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::{{packet.name}}>(Handle_{{packet.name}}, session, buffer, len); };
+		GPacketHandler[PACKET_{{packet.name}}] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::{{packet.name}}>(Handle_{{packet.name}}, session, buffer, len); };
 {%- endfor %}
 	}
 
@@ -38,7 +38,7 @@ public:
 	}
 
 {%- for packet in parser.send_packet %}
-	static SendBufferRef MakeSendBuffer(Protocol::{{packet.name}}& packet) { return MakeSendBuffer(packet, kPacket{{packet.name}}); }
+	static SendBufferRef MakeSendBuffer(Protocol::{{packet.name}}& packet) { return MakeSendBuffer(packet, PACKET_{{packet.name}}); }
 {%- endfor %}
 
 private:
@@ -58,7 +58,7 @@ private:
 		const uint16 dataSize = static_cast<uint16>(packet.ByteSizeLong());
 		const uint16 packetSize = dataSize + sizeof(PacketHeader);
 
-		SendBufferRef sendBuffer	= g_send_buffer_manager_->Open(packetSize);
+		SendBufferRef sendBuffer	= GSendBufferManager_->Open(packetSize);
 		PacketHeader* header		= reinterpret_cast<PacketHeader*>(sendBuffer->Buffer());
 		header->size				= packetSize;
 		header->id					= packet_id;

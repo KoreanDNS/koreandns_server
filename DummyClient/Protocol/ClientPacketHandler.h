@@ -6,10 +6,19 @@ extern PacketHandlerFunc GPacketHandler[UINT16_MAX];
 
 enum : uint16
 {
+	PACKET_C_LOGIN = 1000,
+	PACKET_S_LOGIN = 1001,
+	PACKET_C_ENTER_GAME = 1002,
+	PACKET_S_ENTER_GAME = 1003,
+	PACKET_C_CHAT = 1004,
+	PACKET_S_CHAT = 1005,
 };
 
 // Custom Handlers
 bool Handle_INVALID(PacketSessionRef& session, BYTE* buffer, int32 len);
+bool Handle_S_LOGIN(PacketSessionRef& session, Protocol::S_LOGIN& packet);
+bool Handle_S_ENTER_GAME(PacketSessionRef& session, Protocol::S_ENTER_GAME& packet);
+bool Handle_S_CHAT(PacketSessionRef& session, Protocol::S_CHAT& packet);
 
 class ClientPacketHandler
 {
@@ -18,6 +27,9 @@ public:
 	{
 		for (int32 i = 0; i < UINT16_MAX; i++)
 			GPacketHandler[i] = Handle_INVALID;
+		GPacketHandler[PACKET_S_LOGIN] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::S_LOGIN>(Handle_S_LOGIN, session, buffer, len); };
+		GPacketHandler[PACKET_S_ENTER_GAME] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::S_ENTER_GAME>(Handle_S_ENTER_GAME, session, buffer, len); };
+		GPacketHandler[PACKET_S_CHAT] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::S_CHAT>(Handle_S_CHAT, session, buffer, len); };
 	}
 
 	static bool HandlePacket(PacketSessionRef& session, BYTE* buffer, int32 len)
@@ -25,6 +37,9 @@ public:
 		PacketHeader* header = reinterpret_cast<PacketHeader*>(buffer);
 		return GPacketHandler[header->id](session, buffer, len);
 	}
+	static SendBufferRef MakeSendBuffer(Protocol::C_LOGIN& packet) { return MakeSendBuffer(packet, PACKET_C_LOGIN); }
+	static SendBufferRef MakeSendBuffer(Protocol::C_ENTER_GAME& packet) { return MakeSendBuffer(packet, PACKET_C_ENTER_GAME); }
+	static SendBufferRef MakeSendBuffer(Protocol::C_CHAT& packet) { return MakeSendBuffer(packet, PACKET_C_CHAT); }
 
 private:
 	template<typename PacketType, typename ProcessFunc>
@@ -43,7 +58,7 @@ private:
 		const uint16 dataSize = static_cast<uint16>(packet.ByteSizeLong());
 		const uint16 packetSize = dataSize + sizeof(PacketHeader);
 
-		SendBufferRef sendBuffer	= g_send_buffer_manager_->Open(packetSize);
+		SendBufferRef sendBuffer	= GSendBufferManager_->Open(packetSize);
 		PacketHeader* header		= reinterpret_cast<PacketHeader*>(sendBuffer->Buffer());
 		header->size				= packetSize;
 		header->id					= packet_id;

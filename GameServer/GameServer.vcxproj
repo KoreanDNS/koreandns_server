@@ -31,8 +31,13 @@
     <ClCompile Include="main.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Protocol\ClientPacketHandler.cpp" />
+    <ClCompile Include="Protocol\Enum.pb.cc">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Protocol\Protocol.pb.cc">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Protocol\Struct.pb.cc">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
   </ItemGroup>
@@ -40,12 +45,16 @@
     <ClInclude Include="Common\pch.h" />
     <ClInclude Include="GameSession.h" />
     <ClInclude Include="GameSessionManager.h" />
-    <ClInclude Include="Protocol\ClientPacketHandler.h" />
+    <ClInclude Include="Protocol\Enum.pb.h" />
     <ClInclude Include="Protocol\Protocol.pb.h" />
+    <ClInclude Include="Protocol\ServerPacketHandler.h" />
+    <ClInclude Include="Protocol\Struct.pb.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\Library\Protobuf\bin\Enum.proto" />
     <None Include="..\Library\Protobuf\bin\GenPackets.bat" />
     <None Include="..\Library\Protobuf\bin\Protocol.proto" />
+    <None Include="..\Library\Protobuf\bin\Struct.proto" />
   </ItemGroup>
   <ItemGroup>
     <UpToDateCheckInput Include="..\Library\Protobuf\bin\Protocol.proto" />
@@ -115,8 +124,8 @@
     <LinkIncremental>false</LinkIncremental>
     <OutDir>../../BinOut64\</OutDir>
     <IntDir>$(OutDir)../Obj64/$(ProjectName)/$(Configuration)\</IntDir>
-    <IncludePath>$(SolutionDir)Library\;D:\koreandns_server\Library\Protobuf\include;$(IncludePath)</IncludePath>
-    <LibraryPath>../../BinOut64;D:\koreandns_server\Library\Protobuf\lib;$(LibraryPath)</LibraryPath>
+    <IncludePath>D:\koreandns_server\Library\Protobuf\include;$(SolutionDir)Library\;$(IncludePath)</IncludePath>
+    <LibraryPath>D:\koreandns_server\Library\Protobuf\lib;../../BinOut64;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>

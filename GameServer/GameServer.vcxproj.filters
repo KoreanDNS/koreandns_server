@@ -11,6 +11,9 @@
     <Filter Include="Protocol">
       <UniqueIdentifier>{be5f793e-b0c2-4fca-9581-45d8f5f9f24b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Protocol\Proto">
+      <UniqueIdentifier>{0c03533d-97ef-4f14-ae03-85735fa35c16}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -28,7 +31,10 @@
     <ClCompile Include="Protocol\Protocol.pb.cc">
       <Filter>Protocol</Filter>
     </ClCompile>
-    <ClCompile Include="Protocol\ClientPacketHandler.cpp">
+    <ClCompile Include="Protocol\Enum.pb.cc">
+      <Filter>Protocol</Filter>
+    </ClCompile>
+    <ClCompile Include="Protocol\Struct.pb.cc">
       <Filter>Protocol</Filter>
     </ClCompile>
   </ItemGroup>
@@ -45,7 +51,13 @@
     <ClInclude Include="Protocol\Protocol.pb.h">
       <Filter>Protocol</Filter>
     </ClInclude>
-    <ClInclude Include="Protocol\ClientPacketHandler.h">
+    <ClInclude Include="Protocol\ServerPacketHandler.h">
+      <Filter>Protocol</Filter>
+    </ClInclude>
+    <ClInclude Include="Protocol\Enum.pb.h">
+      <Filter>Protocol</Filter>
+    </ClInclude>
+    <ClInclude Include="Protocol\Struct.pb.h">
       <Filter>Protocol</Filter>
     </ClInclude>
   </ItemGroup>
@@ -54,7 +66,13 @@
       <Filter>Protocol</Filter>
     </None>
     <None Include="..\Library\Protobuf\bin\Protocol.proto">
-      <Filter>Protocol</Filter>
+      <Filter>Protocol\Proto</Filter>
+    </None>
+    <None Include="..\Library\Protobuf\bin\Enum.proto">
+      <Filter>Protocol\Proto</Filter>
+    </None>
+    <None Include="..\Library\Protobuf\bin\Struct.proto">
+      <Filter>Protocol\Proto</Filter>
     </None>
   </ItemGroup>
 </Project>

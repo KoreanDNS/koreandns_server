@@ -237,9 +237,9 @@ void Session::ProcessRecv(int32 numOfBytes)
 	}
 
 #pragma TODO("여기는 아직 작업 안함... 추후 수정 필요")
-	_recvBuffer.Dequeue(_recvBuffer.GetReadBufferPtr(), )
+	//_recvBuffer.Dequeue(_recvBuffer.GetReadBufferPtr(), )
 
-	GTaskManager->GetTask(DEFAULT_TASK)->EnqueuePacket();
+	//GTaskManager->GetTask(DEFAULT_TASK)->EnqueuePacket();
 
 	// 수신 등록
 	RegisterRecv();

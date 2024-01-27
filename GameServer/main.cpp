@@ -4,7 +4,7 @@
 
 #include "GameSessionManager.h"
 #include "Memory/SendBuffer.h"
-#include "Protocol/Protocol.pb.h"
+//#include "Protocol/Protocol.pb.h"
 
 int main(void)
 {
@@ -17,30 +17,30 @@ int main(void)
 
 	ASSERT_CRASH(service->Start());
 
-	char sendData[1000] = "Hello World";
+	//char sendData[1000] = "Hello World";
 
-	while (true)
-	{
-		SendBufferRef sendBuffer		= GSendBufferManager->Open();
+	//while (true)
+	//{
+	//	SendBufferRef sendBuffer		= GSendBufferManager->Open();
 
-		Protocol::S_TEST packet;
-		packet.set_attack(2);
-		packet.set_hp(3);
-		packet.set_id(3);
-		auto buff = packet.add_buffs();
+	//	Protocol::S_TEST packet;
+	//	packet.set_attack(2);
+	//	packet.set_hp(3);
+	//	packet.set_id(3);
+	//	auto buff = packet.add_buffs();
 
-		PacketHeader* packet_header = reinterpret_cast<PacketHeader*>(sendBuffer->Buffer());
+	//	PacketHeader* packet_header = reinterpret_cast<PacketHeader*>(sendBuffer->Buffer());
 
-		BYTE* buffer					= sendBuffer->Buffer();
-		((PacketHeader*)buffer)->size	= (sizeof(sendData) + sizeof(PacketHeader));
-		((PacketHeader*)buffer)->id	= 1; // 1 : Hello Msg
-		::memcpy(&buffer[4], sendData, sizeof(sendData));
-		sendBuffer->Close((sizeof(sendData) + sizeof(PacketHeader)));
+	//	BYTE* buffer					= sendBuffer->Buffer();
+	//	((PacketHeader*)buffer)->size	= (sizeof(sendData) + sizeof(PacketHeader));
+	//	((PacketHeader*)buffer)->id	= 1; // 1 : Hello Msg
+	//	::memcpy(&buffer[4], sendData, sizeof(sendData));
+	//	sendBuffer->Close((sizeof(sendData) + sizeof(PacketHeader)));
 
-		GGameSessionManager.Broadcast(sendBuffer);
+	//	GGameSessionManager.Broadcast(sendBuffer);
 
-		std::this_thread::sleep_for(std::chrono::milliseconds(250));
-	}
+	//	std::this_thread::sleep_for(std::chrono::milliseconds(250));
+	//}
 
 	return 0;
 }

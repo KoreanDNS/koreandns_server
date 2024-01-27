@@ -6,3 +6,4 @@
 #pragma comment(lib, "libprotobuf.lib")
 
 #include "Common/LibraryPch.h"
+#include "../Protocol/Enum.pb.h"
