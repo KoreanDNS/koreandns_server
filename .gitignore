@@ -21,3 +21,5 @@
 Library/Protobuf/bin/GenPackets.exe
 Library/Protobuf/bin/Templates/PacketHandler.h
 protoc-25.2-win64/*
+*.aps
+Tools/PacketGenerator/__pycache__/ProtoParser.cpython-39.pyc
