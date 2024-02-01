@@ -32,6 +32,13 @@ bool Service::CreateDefaultTask()
 	if (false == StartTask(TaskID::NETWORK_IOCP_TASK, 5, 0, THREAD_PRIORITY_NORMAL))
 		return false;
 
+	serviceObject = &JobExecutor::_SJobExecutor;
+	if (false == RegisterTask(TaskID::JOB_EXECUTOR_TASK, serviceObject))
+		return false;
+
+	if (false == StartTask(TaskID::JOB_EXECUTOR_TASK, 5, 0, THREAD_PRIORITY_ABOVE_NORMAL))
+		return false;
+
 	return true;
 }
 

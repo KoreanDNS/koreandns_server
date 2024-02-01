@@ -22,33 +22,38 @@
     <ClCompile Include="Common\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="GameContents\Player.cpp" />
+    <ClCompile Include="GameContents\Room.cpp" />
     <ClCompile Include="GameSession.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="GameSessionManager.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="main.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
-    </ClCompile>
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="Protocol\Enum.pb.cc">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Protocol\Protocol.pb.cc">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="Protocol\ServerPacketHandler.cpp" />
     <ClCompile Include="Protocol\Struct.pb.cc">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="Utils\ObjectUtils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\pch.h" />
+    <ClInclude Include="GameContents\Player.h" />
+    <ClInclude Include="GameContents\Room.h" />
     <ClInclude Include="GameSession.h" />
     <ClInclude Include="GameSessionManager.h" />
     <ClInclude Include="Protocol\Enum.pb.h" />
     <ClInclude Include="Protocol\Protocol.pb.h" />
     <ClInclude Include="Protocol\ServerPacketHandler.h" />
     <ClInclude Include="Protocol\Struct.pb.h" />
+    <ClInclude Include="Utils\ObjectUtils.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\Library\Protobuf\bin\Enum.proto" />
@@ -124,7 +129,7 @@
     <LinkIncremental>false</LinkIncremental>
     <OutDir>../../BinOut64\</OutDir>
     <IntDir>$(OutDir)../Obj64/$(ProjectName)/$(Configuration)\</IntDir>
-    <IncludePath>D:\koreandns_server\Library\Protobuf\include;$(SolutionDir)Library\;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)Library\Protobuf\include;$(SolutionDir)Library\;$(SolutionDir)GameServer\;$(IncludePath)</IncludePath>
     <LibraryPath>D:\koreandns_server\Library\Protobuf\lib;../../BinOut64;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -170,7 +175,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
-      <Optimization>MaxSpeed</Optimization>
+      <Optimization>Disabled</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>

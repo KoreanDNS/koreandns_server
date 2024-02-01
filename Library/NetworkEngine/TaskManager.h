@@ -4,8 +4,8 @@ class ServiceObject;
 
 enum TaskID : uint32
 {
-	DEFAULT_TASK,
 	NETWORK_IOCP_TASK,
+	JOB_EXECUTOR_TASK,
 };
 
 class TaskManager

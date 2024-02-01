@@ -49,6 +49,32 @@ public:
 };
 
 /*--------------
+	JobExecutor
+---------------*/
+class JobExecutor : public BaseIocpService
+{
+	enum
+	{
+		WORKER_TICK = 64
+	};
+
+public:
+	static JobExecutor _SJobExecutor;
+
+public:
+	JobExecutor();
+	~JobExecutor();
+
+	virtual	bool	Register(IocpObjectRef iocpObject) override;
+
+	virtual int		DoWork() override;
+	virtual int		EndWork() override;
+
+	void DistributeReservedJobs();
+	void DoGlobalQueueWork();
+};
+
+/*--------------
 	EndlessLoopChecker
 ---------------*/
 class EndlessLoopChecker : public BaseIocpService

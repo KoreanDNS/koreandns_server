@@ -13,6 +13,12 @@
     <Filter Include="Memory">
       <UniqueIdentifier>{02d741e3-de54-4fe5-af02-7a56a9b97f2f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Job">
+      <UniqueIdentifier>{72f4aa14-e80f-4bb5-bc3e-097c81ede06d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utils\Math">
+      <UniqueIdentifier>{308bf3f5-1b60-4c87-acce-92a2a7709110}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Common\pch.cpp">
@@ -34,9 +40,6 @@
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="NetworkEngine\Session.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\SessionManager.cpp">
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="NetworkEngine\SocketUtils.cpp">
@@ -68,6 +71,27 @@
     </ClCompile>
     <ClCompile Include="NetworkEngine\Accepter.cpp">
       <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Utils\LockQueue.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="Job\GlobalQueue.cpp">
+      <Filter>Job</Filter>
+    </ClCompile>
+    <ClCompile Include="Job\Job.cpp">
+      <Filter>Job</Filter>
+    </ClCompile>
+    <ClCompile Include="Job\JobQueue.cpp">
+      <Filter>Job</Filter>
+    </ClCompile>
+    <ClCompile Include="Job\JobTimer.cpp">
+      <Filter>Job</Filter>
+    </ClCompile>
+    <ClCompile Include="NetworkEngine\RecvBuffer.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Utils\Math\MathUtils.cpp">
+      <Filter>Utils\Math</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -104,9 +128,6 @@
     <ClInclude Include="NetworkEngine\Session.h">
       <Filter>Network</Filter>
     </ClInclude>
-    <ClInclude Include="NetworkEngine\SessionManager.h">
-      <Filter>Network</Filter>
-    </ClInclude>
     <ClInclude Include="NetworkEngine\SocketUtils.h">
       <Filter>Network</Filter>
     </ClInclude>
@@ -139,6 +160,27 @@
     </ClInclude>
     <ClInclude Include="Common\LibraryPch.h">
       <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\LockQueue.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="Job\GlobalQueue.h">
+      <Filter>Job</Filter>
+    </ClInclude>
+    <ClInclude Include="Job\Job.h">
+      <Filter>Job</Filter>
+    </ClInclude>
+    <ClInclude Include="Job\JobQueue.h">
+      <Filter>Job</Filter>
+    </ClInclude>
+    <ClInclude Include="Job\JobTimer.h">
+      <Filter>Job</Filter>
+    </ClInclude>
+    <ClInclude Include="NetworkEngine\RecvBuffer.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\Math\MathUtils.h">
+      <Filter>Utils\Math</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

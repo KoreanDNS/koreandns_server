@@ -14,11 +14,14 @@
     <Filter Include="Protocol\Proto">
       <UniqueIdentifier>{0c03533d-97ef-4f14-ae03-85735fa35c16}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameContents">
+      <UniqueIdentifier>{c8829f95-29f2-4f77-ae14-5b5f7087efe1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utils">
+      <UniqueIdentifier>{1d3568af-da16-4c46-827d-56e217f2eb85}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="GameSession.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -36,6 +39,21 @@
     </ClCompile>
     <ClCompile Include="Protocol\Struct.pb.cc">
       <Filter>Protocol</Filter>
+    </ClCompile>
+    <ClCompile Include="GameContents\Player.cpp">
+      <Filter>GameContents</Filter>
+    </ClCompile>
+    <ClCompile Include="GameContents\Room.cpp">
+      <Filter>GameContents</Filter>
+    </ClCompile>
+    <ClCompile Include="Protocol\ServerPacketHandler.cpp">
+      <Filter>Protocol</Filter>
+    </ClCompile>
+    <ClCompile Include="Utils\ObjectUtils.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="main.cpp">
+      <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -59,6 +77,15 @@
     </ClInclude>
     <ClInclude Include="Protocol\Struct.pb.h">
       <Filter>Protocol</Filter>
+    </ClInclude>
+    <ClInclude Include="GameContents\Player.h">
+      <Filter>GameContents</Filter>
+    </ClInclude>
+    <ClInclude Include="GameContents\Room.h">
+      <Filter>GameContents</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\ObjectUtils.h">
+      <Filter>Utils</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

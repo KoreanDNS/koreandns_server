@@ -3,12 +3,16 @@
 #include "GameSession.h"
 
 #include "GameSessionManager.h"
+#include "GameContents/Room.h"
 #include "Memory/SendBuffer.h"
-//#include "Protocol/Protocol.pb.h"
+#include "Protocol/Protocol.pb.h"
+#include "Protocol/ServerPacketHandler.h"
 
 int main(void)
 {
 	//g_hModuleIOHandle = CreateIoCompletionPort( INVALID_HANDLE_VALUE, NULL, 0, 0);
+
+	ServerPacketHandler::Initialize();
 
 	ServerServiceRef service = std::make_shared<ServerService>(
 		NetworkAddress("127.0.0.1", 7777),
@@ -16,6 +20,16 @@ int main(void)
 		1000);
 
 	ASSERT_CRASH(service->Start());
+
+	Protocol::S_LOGIN pkt;
+	auto x = pkt.players();
+
+	auto sendBuffer = ServerPacketHandler::MakeSendBuffer(pkt);
+
+	while (true)
+	{
+
+	}
 
 	//char sendData[1000] = "Hello World";
 

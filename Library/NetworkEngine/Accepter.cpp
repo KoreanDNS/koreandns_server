@@ -78,7 +78,7 @@ void Accepter::RegisterAccept(AcceptEvent* acceptEvent)
 	if (false == SocketUtils::AcceptEx(
 		_socket,
 		session->GetSocket(),
-		session->_recvBuffer.GetWriteBufferPtr(),
+		session->_recvBuffer.WritePos(),
 		0,
 		sizeof(SOCKADDR_IN) + 16,
 		sizeof(SOCKADDR_IN) + 16,

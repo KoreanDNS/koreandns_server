@@ -3,7 +3,8 @@
 #include "IocpCore.h"
 #include "IocpEvent.h"
 
-IocpCore IocpCore::_SIocpCore;
+IocpCore	IocpCore::_SIocpCore;
+JobExecutor	JobExecutor::_SJobExecutor;
 
 /*--------------
 	IocpCore
@@ -61,6 +62,66 @@ int IocpCore::EndWork()
 {
 
 	return 0;
+}
+
+
+
+/*--------------
+	JobExecutor
+---------------*/
+JobExecutor::JobExecutor()
+{
+}
+
+JobExecutor::~JobExecutor()
+{
+}
+
+bool JobExecutor::Register(IocpObjectRef iocpObject)
+{
+	return true;
+}
+
+int JobExecutor::DoWork()
+{
+	while (true)
+	{
+		LEndTickCount = ::GetTickCount64() + WORKER_TICK;
+
+		DistributeReservedJobs();
+		DoGlobalQueueWork();
+
+		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+	}
+
+	return 0;
+}
+
+int JobExecutor::EndWork()
+{
+	return 0;
+}
+
+void JobExecutor::DistributeReservedJobs()
+{
+	const uint64 now = ::GetTickCount64();
+	GJobTimer->Distribute(now);
+}
+
+void JobExecutor::DoGlobalQueueWork()
+{
+	while (true)
+	{
+		uint64 now = ::GetTickCount64();
+		if (LEndTickCount < now)
+			break;
+
+		JobQueueRef jobQueue = GGlobalQueue->Pop();
+		if (nullptr == jobQueue)
+			break;
+
+		jobQueue->Execute();
+	}
 }
 
 

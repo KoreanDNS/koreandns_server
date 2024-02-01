@@ -24,6 +24,14 @@ XCOPY /Y Struct.pb.h	"../../../DummyClient/Protocol"
 XCOPY /Y Struct.pb.cc	"../../../DummyClient/Protocol"
 XCOPY /Y ClientPacketHandler.h "../../../DummyClient/Protocol"
 
+XCOPY /Y Enum.pb.h	"../../../../koreandns_client/S1/Source/S1/Network"
+XCOPY /Y Enum.pb.cc	"../../../../koreandns_client/S1/Source/S1/Network"
+XCOPY /Y Protocol.pb.h	"../../../../koreandns_client/S1/Source/S1/Network"
+XCOPY /Y Protocol.pb.cc	"../../../../koreandns_client/S1/Source/S1/Network"
+XCOPY /Y Struct.pb.h	"../../../../koreandns_client/S1/Source/S1/Network"
+XCOPY /Y Struct.pb.cc	"../../../../koreandns_client/S1/Source/S1/Network"
+XCOPY /Y ClientPacketHandler.h "../../../../koreandns_client/S1/Source/S1/Network"
+
 DEL /Q /F *.pb.h
 DEL /Q /F *.pb.cc
 DEL /Q /F *.h

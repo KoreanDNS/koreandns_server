@@ -8,6 +8,7 @@
 	Session
 ---------------*/
 Session::Session()
+	: _recvBuffer(BUFFER_SIZE)
 {
 	_socket = SocketUtils::CreateSocket();
 }
@@ -118,23 +119,13 @@ void Session::RegisterRecv()
 	_recvEvent.Initialize();
 	_recvEvent._owner = shared_from_this(); // ADD_REF
 
-	WSABUF wsaBuf[2];
-	int32 wsaCount = 1;
-
-	wsaBuf[0].buf = _recvBuffer.GetWriteBufferPtr();
-	wsaBuf[0].len = _recvBuffer.GetNotBrokenPutSize();
-
-	// 링버퍼이기 때문에, 끊어지면 앞쪽부터 다시 받아주기 위한 계산
-	if (wsaBuf[0].len < static_cast<ULONG>(_recvBuffer.GetRemainBytesToWrite()))
-	{
-		wsaBuf[1].buf = _recvBuffer.GetBufferPtr();
-		wsaBuf[1].len = _recvBuffer.GetRemainBytesToWrite() - wsaBuf[0].len;
-		wsaCount = 2;
-	}
+	WSABUF wsaBuf;
+	wsaBuf.buf = reinterpret_cast<char*>(_recvBuffer.WritePos());
+	wsaBuf.len = _recvBuffer.FreeSize();
 
 	DWORD numOfBytes = 0;
 	DWORD flags = 0;
-	if (SOCKET_ERROR == ::WSARecv(_socket, wsaBuf, wsaCount, OUT &numOfBytes, OUT &flags, &_recvEvent, nullptr))
+	if (SOCKET_ERROR == ::WSARecv(_socket, &wsaBuf, 1, OUT &numOfBytes, OUT &flags, &_recvEvent, nullptr))
 	{
 		int32 errorCode = ::WSAGetLastError();
 		if (errorCode != WSA_IO_PENDING)
@@ -151,7 +142,7 @@ void Session::RegisterSend()
 	if (false == IsConnected())
 		return;
 
-	if (false == _sendQueue.empty())
+	if (_sendQueue.empty())
 		return;
 
 	// 이미 작업 중이면, 다음 번에 보내도록 합니다.
@@ -230,16 +221,22 @@ void Session::ProcessRecv(int32 numOfBytes)
 		return;
 	}
 
-	if (_recvBuffer.MoveWritePos(numOfBytes))
+	if (false == _recvBuffer.OnWrite(numOfBytes))
 	{
 		Disconnect("Write Overflow");
 		return;
 	}
 
-#pragma TODO("여기는 아직 작업 안함... 추후 수정 필요")
-	//_recvBuffer.Dequeue(_recvBuffer.GetReadBufferPtr(), )
+	int32 dataSize		= _recvBuffer.DataSize();
+	int32 processLen	= OnRecv(_recvBuffer.ReadPos(), dataSize); // 컨텐츠 코드에서 재정의
+	if (processLen < 0 || dataSize < processLen || false == _recvBuffer.OnRead(processLen))
+	{
+		Disconnect("OnRead Overflow");
+		return;
+	}
 
-	//GTaskManager->GetTask(DEFAULT_TASK)->EnqueuePacket();
+	// 커서 정리
+	_recvBuffer.Clean();
 
 	// 수신 등록
 	RegisterRecv();

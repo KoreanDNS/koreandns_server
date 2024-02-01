@@ -5,7 +5,7 @@
 #include "IocpEvent.h"
 #include "NetworkAddress.h"
 #include "../Common/Types.h"
-#include "../Memory/StreamBuffer.h"
+#include "RecvBuffer.h"
 
 class Service;
 
@@ -18,6 +18,11 @@ class Session : public IocpObject
 	friend class Accepter;
 	friend class IocpCore;
 	friend class Service;
+
+	enum
+	{
+		BUFFER_SIZE = 0x10000, // 64KB
+	};
 
 public:
 	Session();
@@ -72,7 +77,7 @@ private:
 	std::atomic<bool>		_connected;
 
 							/* 수신 관련 */
-	StreamBuffer			_recvBuffer;
+	RecvBuffer				_recvBuffer;
 
 							/* 송신 관련 */
 	SendQueue				_sendQueue;
@@ -105,5 +110,5 @@ public:
 
 protected:
 	virtual int32		OnRecv(BYTE* buffer, int32 len)			final;
-	virtual int32		OnRecvPacket(BYTE* buffer, int32 len)	= 0;
+	virtual void		OnRecvPacket(BYTE* buffer, int32 len)	= 0;
 };
