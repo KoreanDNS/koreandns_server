@@ -23,26 +23,23 @@
     <ClCompile Include="Common\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\System.cpp" />
-    <ClCompile Include="Common\Tls.cpp" />
+    <ClCompile Include="Common\CoreGlobal.cpp" />
+    <ClCompile Include="Common\CoreTLS.cpp" />
     <ClCompile Include="Job\GlobalQueue.cpp" />
     <ClCompile Include="Job\Job.cpp" />
     <ClCompile Include="Job\JobQueue.cpp" />
     <ClCompile Include="Job\JobTimer.cpp" />
     <ClCompile Include="Memory\SendBuffer.cpp" />
     <ClCompile Include="Memory\StreamBuffer.cpp" />
-    <ClCompile Include="NetworkEngine\Accepter.cpp" />
-    <ClCompile Include="NetworkEngine\IocpCore.cpp" />
-    <ClCompile Include="NetworkEngine\IocpEvent.cpp" />
-    <ClCompile Include="NetworkEngine\NetworkAddress.cpp" />
-    <ClCompile Include="NetworkEngine\RecvBuffer.cpp" />
-    <ClCompile Include="NetworkEngine\Service.cpp" />
-    <ClCompile Include="NetworkEngine\Session.cpp" />
-    <ClCompile Include="NetworkEngine\SocketUtils.cpp" />
-    <ClCompile Include="NetworkEngine\Task.cpp" />
-    <ClCompile Include="NetworkEngine\TaskManager.cpp" />
-    <ClCompile Include="NetworkEngine\Thread.cpp" />
-    <ClCompile Include="NetworkEngine\ThreadManager.cpp" />
+    <ClCompile Include="Network\Accepter.cpp" />
+    <ClCompile Include="Network\IocpCore.cpp" />
+    <ClCompile Include="Network\IocpEvent.cpp" />
+    <ClCompile Include="Network\NetworkAddress.cpp" />
+    <ClCompile Include="Network\RecvBuffer.cpp" />
+    <ClCompile Include="Network\Service.cpp" />
+    <ClCompile Include="Network\Session.cpp" />
+    <ClCompile Include="Network\SocketUtils.cpp" />
+    <ClCompile Include="Thread\ThreadManager.cpp" />
     <ClCompile Include="Utils\LockQueue.cpp" />
     <ClCompile Include="Utils\Math\MathUtils.cpp" />
   </ItemGroup>
@@ -51,8 +48,8 @@
     <ClInclude Include="Common\Macro.h" />
     <ClInclude Include="Common\Singleton.h" />
     <ClInclude Include="Common\pch.h" />
-    <ClInclude Include="Common\System.h" />
-    <ClInclude Include="Common\Tls.h" />
+    <ClInclude Include="Common\CoreGlobal.h" />
+    <ClInclude Include="Common\CoreTLS.h" />
     <ClInclude Include="Common\Types.h" />
     <ClInclude Include="Job\GlobalQueue.h" />
     <ClInclude Include="Job\Job.h" />
@@ -62,18 +59,15 @@
     <ClInclude Include="Memory\ObjectPoolTLS.h" />
     <ClInclude Include="Memory\SendBuffer.h" />
     <ClInclude Include="Memory\StreamBuffer.h" />
-    <ClInclude Include="NetworkEngine\IocpCore.h" />
-    <ClInclude Include="NetworkEngine\IocpEvent.h" />
-    <ClInclude Include="NetworkEngine\Accepter.h" />
-    <ClInclude Include="NetworkEngine\NetworkAddress.h" />
-    <ClInclude Include="NetworkEngine\RecvBuffer.h" />
-    <ClInclude Include="NetworkEngine\Service.h" />
-    <ClInclude Include="NetworkEngine\Session.h" />
-    <ClInclude Include="NetworkEngine\SocketUtils.h" />
-    <ClInclude Include="NetworkEngine\Task.h" />
-    <ClInclude Include="NetworkEngine\TaskManager.h" />
-    <ClInclude Include="NetworkEngine\Thread.h" />
-    <ClInclude Include="NetworkEngine\ThreadManager.h" />
+    <ClInclude Include="Network\Accepter.h" />
+    <ClInclude Include="Network\IocpCore.h" />
+    <ClInclude Include="Network\IocpEvent.h" />
+    <ClInclude Include="Network\NetworkAddress.h" />
+    <ClInclude Include="Network\RecvBuffer.h" />
+    <ClInclude Include="Network\Service.h" />
+    <ClInclude Include="Network\Session.h" />
+    <ClInclude Include="Network\SocketUtils.h" />
+    <ClInclude Include="Thread\ThreadManager.h" />
     <ClInclude Include="Utils\LockQueue.h" />
     <ClInclude Include="Utils\Math\MathUtils.h" />
   </ItemGroup>

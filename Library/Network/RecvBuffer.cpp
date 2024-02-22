@@ -19,7 +19,7 @@ RecvBuffer::~RecvBuffer()
 void RecvBuffer::Clean()
 {
 	int32 dataSize = DataSize();
-	if (dataSize == 0)
+	if (0 == dataSize)
 	{
 		// 딱 마침 읽기+쓰기 커서가 동일한 위치라면, 둘 다 리셋.
 		_readPos = _writePos = 0;
@@ -30,15 +30,15 @@ void RecvBuffer::Clean()
 		if (FreeSize() < _bufferSize)
 		{
 			::memcpy(&_buffer[0], &_buffer[_readPos], dataSize);
-			_readPos = 0;
-			_writePos = dataSize;
+			_readPos	= 0;
+			_writePos	= dataSize;
 		}
 	}
 }
 
 bool RecvBuffer::OnRead(int32 numOfBytes)
 {
-	if (numOfBytes > DataSize())
+	if (DataSize() < numOfBytes)
 		return false;
 
 	_readPos += numOfBytes;

@@ -80,14 +80,11 @@ SendBufferRef SendBufferManager::Open(uint32 size)
 		LSendBufferChunk->Reset();
 	}
 
-	std::cout << "Free : " << LSendBufferChunk->FreeSize() << std::endl;
 	return LSendBufferChunk->Open(size);
 }
 
 SendBufferChunkRef SendBufferManager::Pop()
 {
-	std::cout << "Pop SendBufferChunk" << std::endl;
-
 	if (false == _sendBufferChunks.empty())
 	{
 		SendBufferChunkRef sendBufferChunk;
@@ -105,6 +102,5 @@ void SendBufferManager::Push(SendBufferChunkRef buffer)
 
 void SendBufferManager::PushGlobal(SendBufferChunk* buffer)
 {
-	std::cout << "PushGlobal SendBufferChunk" << std::endl;
-	GSendBufferManager->Push(SendBufferChunkRef(buffer, PushGlobal));
+	CORE_GLOBAL.GetSendBufferManager()->Push(SendBufferChunkRef(buffer, PushGlobal));
 }

@@ -7,13 +7,15 @@
 
 #include "Common/LibraryPch.h"
 #include "../Protocol/Enum.pb.h"
+#include "../Protocol/Protocol.pb.h"
+#include "../Protocol/Struct.pb.h"
 
-// shared_ptr
-#define USING_SHARED_PTR(name) using name##Ref = std::shared_ptr<class name>
-
-USING_SHARED_PTR(Room);
 USING_SHARED_PTR(GameSession);
 USING_SHARED_PTR(Player);
+USING_SHARED_PTR(Monster);
+USING_SHARED_PTR(Creature);
+USING_SHARED_PTR(Object);
+USING_SHARED_PTR(Room);
 
 #define SEND_PACKET(packet)													\
 	SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(packet);	\

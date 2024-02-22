@@ -1,23 +1,27 @@
 #pragma once
 
-class Room : public std::enable_shared_from_this<Room>
+class Room : public JobQueue
 {
 public:
 	Room();
 	virtual ~Room();
 
-	bool HandleEnterPlayerLocked(PlayerRef player);
-	bool HandleLeavePlayerLocked(PlayerRef player);
+	bool HandleEnterObject(ObjectRef object);
+	bool HandleLeaveObject(ObjectRef object);
+	void HandleMove(Protocol::C_Move packet);
+
+	void UpdateTick();
+
+	RoomRef GetRoomRef() { return static_pointer_cast<Room>(shared_from_this()); }
 
 private:
-	bool EnterPlayer(PlayerRef player);
-	bool LeavePlayer(uint64 objectId);
+	bool AddObject(ObjectRef object);
+	bool RemoveObject(uint64 objectId);
 
 	void Broadcast(SendBufferRef sendBuffer, uint64 exceptId = 0);
 
 private:
-	std::mutex								_lock;
-	std::unordered_map<uint64, PlayerRef>	_players;
+	std::unordered_map<uint64, ObjectRef>	_objects;
 };
 
 extern RoomRef GRoom;

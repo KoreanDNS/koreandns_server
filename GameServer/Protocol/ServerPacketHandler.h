@@ -10,24 +10,30 @@ extern PacketHandlerFunc GPacketHandler[UINT16_MAX];
 
 enum : uint16
 {
-	PACKET_C_LOGIN = 1000,
-	PACKET_S_LOGIN = 1001,
-	PACKET_C_ENTER_GAME = 1002,
-	PACKET_S_ENTER_GAME = 1003,
-	PACKET_C_LEAVE_GAME = 1004,
-	PACKET_S_LEAVE_GAME = 1005,
-	PACKET_S_SPAWN = 1006,
-	PACKET_S_DESPAWN = 1007,
-	PACKET_C_CHAT = 1008,
-	PACKET_S_CHAT = 1009,
+	PACKET_C_Login = 1000,
+	PACKET_S_Login = 1001,
+	PACKET_C_CreatePlayer = 1002,
+	PACKET_S_CreatePlayer = 1003,
+	PACKET_C_EnterGame = 1004,
+	PACKET_S_EnterGame = 1005,
+	PACKET_C_LeaveGame = 1006,
+	PACKET_S_LeaveGame = 1007,
+	PACKET_S_Spawn = 1008,
+	PACKET_S_Despawn = 1009,
+	PACKET_C_Move = 1010,
+	PACKET_S_Move = 1011,
+	PACKET_C_Chat = 1012,
+	PACKET_S_Chat = 1013,
 };
 
 // Custom Handlers
 bool Handle_INVALID(PacketSessionRef& session, BYTE* buffer, int32 len);
-bool Handle_C_LOGIN(PacketSessionRef& session, Protocol::C_LOGIN& packet);
-bool Handle_C_ENTER_GAME(PacketSessionRef& session, Protocol::C_ENTER_GAME& packet);
-bool Handle_C_LEAVE_GAME(PacketSessionRef& session, Protocol::C_LEAVE_GAME& packet);
-bool Handle_C_CHAT(PacketSessionRef& session, Protocol::C_CHAT& packet);
+bool Handle_C_Login(PacketSessionRef& session, Protocol::C_Login& packet);
+bool Handle_C_CreatePlayer(PacketSessionRef& session, Protocol::C_CreatePlayer& packet);
+bool Handle_C_EnterGame(PacketSessionRef& session, Protocol::C_EnterGame& packet);
+bool Handle_C_LeaveGame(PacketSessionRef& session, Protocol::C_LeaveGame& packet);
+bool Handle_C_Move(PacketSessionRef& session, Protocol::C_Move& packet);
+bool Handle_C_Chat(PacketSessionRef& session, Protocol::C_Chat& packet);
 
 class ServerPacketHandler
 {
@@ -36,10 +42,12 @@ public:
 	{
 		for (int32 i = 0; i < UINT16_MAX; i++)
 			GPacketHandler[i] = Handle_INVALID;
-		GPacketHandler[PACKET_C_LOGIN] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_LOGIN>(Handle_C_LOGIN, session, buffer, len); };
-		GPacketHandler[PACKET_C_ENTER_GAME] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_ENTER_GAME>(Handle_C_ENTER_GAME, session, buffer, len); };
-		GPacketHandler[PACKET_C_LEAVE_GAME] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_LEAVE_GAME>(Handle_C_LEAVE_GAME, session, buffer, len); };
-		GPacketHandler[PACKET_C_CHAT] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_CHAT>(Handle_C_CHAT, session, buffer, len); };
+		GPacketHandler[PACKET_C_Login] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_Login>(Handle_C_Login, session, buffer, len); };
+		GPacketHandler[PACKET_C_CreatePlayer] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_CreatePlayer>(Handle_C_CreatePlayer, session, buffer, len); };
+		GPacketHandler[PACKET_C_EnterGame] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_EnterGame>(Handle_C_EnterGame, session, buffer, len); };
+		GPacketHandler[PACKET_C_LeaveGame] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_LeaveGame>(Handle_C_LeaveGame, session, buffer, len); };
+		GPacketHandler[PACKET_C_Move] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_Move>(Handle_C_Move, session, buffer, len); };
+		GPacketHandler[PACKET_C_Chat] = [](PacketSessionRef& session, BYTE* buffer, int32 len) { return HandlePacket<Protocol::C_Chat>(Handle_C_Chat, session, buffer, len); };
 	}
 
 	static bool HandlePacket(PacketSessionRef& session, BYTE* buffer, int32 len)
@@ -47,12 +55,14 @@ public:
 		PacketHeader* header = reinterpret_cast<PacketHeader*>(buffer);
 		return GPacketHandler[header->id](session, buffer, len);
 	}
-	static SendBufferRef MakeSendBuffer(Protocol::S_LOGIN& packet) { return MakeSendBuffer(packet, PACKET_S_LOGIN); }
-	static SendBufferRef MakeSendBuffer(Protocol::S_ENTER_GAME& packet) { return MakeSendBuffer(packet, PACKET_S_ENTER_GAME); }
-	static SendBufferRef MakeSendBuffer(Protocol::S_LEAVE_GAME& packet) { return MakeSendBuffer(packet, PACKET_S_LEAVE_GAME); }
-	static SendBufferRef MakeSendBuffer(Protocol::S_SPAWN& packet) { return MakeSendBuffer(packet, PACKET_S_SPAWN); }
-	static SendBufferRef MakeSendBuffer(Protocol::S_DESPAWN& packet) { return MakeSendBuffer(packet, PACKET_S_DESPAWN); }
-	static SendBufferRef MakeSendBuffer(Protocol::S_CHAT& packet) { return MakeSendBuffer(packet, PACKET_S_CHAT); }
+	static SendBufferRef MakeSendBuffer(Protocol::S_Login& packet) { return MakeSendBuffer(packet, PACKET_S_Login); }
+	static SendBufferRef MakeSendBuffer(Protocol::S_CreatePlayer& packet) { return MakeSendBuffer(packet, PACKET_S_CreatePlayer); }
+	static SendBufferRef MakeSendBuffer(Protocol::S_EnterGame& packet) { return MakeSendBuffer(packet, PACKET_S_EnterGame); }
+	static SendBufferRef MakeSendBuffer(Protocol::S_LeaveGame& packet) { return MakeSendBuffer(packet, PACKET_S_LeaveGame); }
+	static SendBufferRef MakeSendBuffer(Protocol::S_Spawn& packet) { return MakeSendBuffer(packet, PACKET_S_Spawn); }
+	static SendBufferRef MakeSendBuffer(Protocol::S_Despawn& packet) { return MakeSendBuffer(packet, PACKET_S_Despawn); }
+	static SendBufferRef MakeSendBuffer(Protocol::S_Move& packet) { return MakeSendBuffer(packet, PACKET_S_Move); }
+	static SendBufferRef MakeSendBuffer(Protocol::S_Chat& packet) { return MakeSendBuffer(packet, PACKET_S_Chat); }
 
 private:
 	template<typename PacketType, typename ProcessFunc>
@@ -74,7 +84,7 @@ private:
 #if UE_BUILD_DEBUG + UE_BUILD_DEVELOPMENT + UE_BUILD_TEST + UE_BUILD_SHIPPING >= 1
 		SendBufferRef sendBuffer = MakeShared<SendBuffer>(packetSize);
 #else
-		SendBufferRef sendBuffer = GSendBufferManager->Open(packetSize);
+		SendBufferRef sendBuffer = CORE_GLOBAL.GetSendBufferManager()->Open(packetSize);
 #endif
 
 		PacketHeader* header		= reinterpret_cast<PacketHeader*>(sendBuffer->Buffer());

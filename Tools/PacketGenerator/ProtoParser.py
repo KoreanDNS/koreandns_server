@@ -16,7 +16,7 @@ class ProtoParser():
             if line.startswith('message') == False:
                 continue
 
-            packet_name = line.split()[1].upper()
+            packet_name = line.split()[1]
             if packet_name.startswith(self.recv_prefix):
                 self.recv_packet.append(Packet(packet_name, self.id))
             elif packet_name.startswith(self.send_prefix):

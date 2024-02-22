@@ -4,7 +4,6 @@
 
 char send_data[] = "Hello World";
 
-
 class ServerSession : public PacketSession
 {
 public:
@@ -19,7 +18,7 @@ public:
 		std::cout << "Connected To Server" << std::endl;
 	}
 
-	virtual int32 OnRecvPacket(BYTE* buffer, int32 len) override
+	virtual void OnRecvPacket(BYTE* buffer, int32 len) override
 	{
 		PacketHeader header = *((PacketHeader*)buffer);
 		//cout << "Packet ID : " << header.id << "Size : " << header.size << endl;
@@ -27,8 +26,6 @@ public:
 		char recv_buffer[4096];
 		::memcpy(recv_buffer, &buffer[4], header.size - sizeof(PacketHeader));
 		std::cout << recv_buffer << std::endl;
-
-		return len;
 	}
 
 	virtual void OnSend(int32 len) override
@@ -44,10 +41,9 @@ public:
 
 int main(void)
 {
-	std::this_thread::sleep_for(std::chrono::seconds(1));
-
 	ClientServiceRef service = std::make_shared<ClientService>(
 		NetworkAddress("127.0.0.1", 7777),
+		std::make_shared<IocpCore>(),
 		MakeSharedFromObjectPool<ServerSession>, // TODO : SessionManager 등
 		1000);
 

@@ -1,7 +1,8 @@
 #include "pch.h"
 #include "Room.h"
-#include "Player.h"
 #include "GameSession.h"
+#include "Object/Object.h"
+#include "Object/Player.h"
 #include "Protocol/Protocol.pb.h"
 #include "Protocol/ServerPacketHandler.h"
 
@@ -15,51 +16,54 @@ Room::~Room()
 {
 }
 
-bool Room::HandleEnterPlayerLocked(PlayerRef player)
+bool Room::HandleEnterObject(ObjectRef object)
 {
-	std::lock_guard scoped(_lock);
-	bool success = EnterPlayer(player);
+	bool success = AddObject(object);
 
 	// 랜덤 위치
-	player->_playerInfo->set_x(MathUtils::GetRandom(0.f, 500.f));
-	player->_playerInfo->set_y(MathUtils::GetRandom(0.f, 500.f));
-	player->_playerInfo->set_z(MathUtils::GetRandom(0.f, 500.f));
-	player->_playerInfo->set_yaw(MathUtils::GetRandom(0.f, 100.f));
+	object->GetPosInfo()->set_x(MathUtils::GetRandom(0.f, 500.f));
+	object->GetPosInfo()->set_y(MathUtils::GetRandom(0.f, 500.f));
+	object->GetPosInfo()->set_z(100.f);
+	object->GetPosInfo()->set_yaw(MathUtils::GetRandom(0.f, 100.f));
 
-	// 입장 사실을 신입 플레이어에게 알린다.
-	Protocol::S_ENTER_GAME enterGamePacket;
-	enterGamePacket.set_success(success);
+	// 입장 사실을 신입 플레이어에게 알린다
+	if (PlayerRef player = dynamic_pointer_cast<Player>(object))
+	{
+		Protocol::S_EnterGame enterGamePacket;
+		enterGamePacket.set_success(success);
 
-	Protocol::PlayerInfo* playerInfo = new Protocol::PlayerInfo;
-	playerInfo->CopyFrom(*player->_playerInfo);
-	enterGamePacket.set_allocated_player(playerInfo);
+		Protocol::ObjectInfo* playerInfo = new Protocol::ObjectInfo;
+		playerInfo->CopyFrom(*object->GetObjectInfo());
+		enterGamePacket.set_allocated_player(playerInfo);
 
-	SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(enterGamePacket);
-	if (auto session = player->_session.lock())
-		session->Send(sendBuffer);
+		SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(enterGamePacket);
+		if (GameSessionRef session = player->GetSession())
+			session->Send(sendBuffer);
+	}
 
 	// 입장 사실을 다른 플레이어에게 알린다.
 	{
-		Protocol::S_SPAWN spawnPacket;
+		Protocol::S_Spawn spawnPacket;
 
-		Protocol::PlayerInfo* playerInfo = spawnPacket.add_players();
-		playerInfo->CopyFrom(*player->_playerInfo);
+		Protocol::ObjectInfo* objectInfo = spawnPacket.add_objects ();
+		objectInfo->CopyFrom(*object->GetObjectInfo());
 
 		SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(spawnPacket);
-		Broadcast(sendBuffer, player->_playerInfo->object_id());
+		Broadcast(sendBuffer, object->GetObjectInfo()->object_id());
 	}
 
 	// 기존 입장한 플레이어 목록을 신입 플레이어한테 전송해준다.
+	if (PlayerRef player = dynamic_pointer_cast<Player>(object))
 	{
-		Protocol::S_SPAWN spawnPacket;
+		Protocol::S_Spawn spawnPacket;
 
-		for (auto& item : _players)
+		for (auto& item : _objects)
 		{
-			Protocol::PlayerInfo* playerInfo = spawnPacket.add_players();
-			playerInfo->CopyFrom(*item.second->_playerInfo);
+			Protocol::ObjectInfo* objectInfo = spawnPacket.add_objects();
+			objectInfo->CopyFrom(*item.second->GetObjectInfo());
 
 			SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(spawnPacket);
-			if (auto session = player->_session.lock())
+			if (GameSessionRef session = player->GetSession())
 				session->Send(sendBuffer);
 		}
 	}
@@ -67,60 +71,93 @@ bool Room::HandleEnterPlayerLocked(PlayerRef player)
 	return false;
 }
 
-bool Room::HandleLeavePlayerLocked(PlayerRef player)
+bool Room::HandleLeaveObject(ObjectRef object)
 {
-	if (nullptr == player)
+	if (nullptr == object)
 		return false;
 
-	std::lock_guard scoped(_lock);
-
-	uint64 objectId = player->_playerInfo->object_id();
-	bool success = LeavePlayer(objectId);
+	uint64 objectId = object->GetObjectInfo()->object_id();
+	bool success = RemoveObject(objectId);
 
 	// 퇴장 사실을 퇴장하는 플레이어에게 알린다.
+	if (PlayerRef player = dynamic_pointer_cast<Player>(object))
 	{
-		Protocol::S_LEAVE_GAME leaveGamePacket;
+		Protocol::S_LeaveGame leaveGamePacket;
 
 		SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(leaveGamePacket);
-		if (auto session = player->_session.lock())
+		if (GameSessionRef session = player->GetSession())
 			session->Send(sendBuffer);
 	}
 
 	// 퇴장 사실을 알린다.
 	{
-		Protocol::S_DESPAWN despawnPacket;
+		Protocol::S_Despawn despawnPacket;
 		despawnPacket.add_object_ids(objectId);
 
 		SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(despawnPacket);
 		Broadcast(sendBuffer, objectId);
 
-		if (auto session = player->_session.lock())
-			session->Send(sendBuffer);
+		if (PlayerRef player = dynamic_pointer_cast<Player>(object))
+			if (GameSessionRef session = player->GetSession())
+				session->Send(sendBuffer);
 	}
 
 	return success;
 }
 
-bool Room::EnterPlayer(PlayerRef player)
+void Room::HandleMove(Protocol::C_Move packet)
 {
-	if (_players.find(player->_playerInfo->object_id()) != _players.end())
+#pragma TODO("이동 처리를 무조건 수용하면 안 되고, 이동 가능한지 먼저 확인 후 적용해야 한다.[클라 공격]")
+#pragma TODO("검사를 좀 더 적극적으로 해야함.. 플레이어가 object_id로 찾기 때문에 확실히 내 정보가 맞는지도 필요")
+
+	uint64 objectId = packet.info().object_id();
+	if (_objects.find(objectId) == _objects.end())
+		return;
+
+	PlayerRef player = dynamic_pointer_cast<Player>(_objects[objectId]);
+	player->GetPosInfo()->CopyFrom(packet.info());
+
+	// 이동 사실을 알린다 (본인 포함? 빼고?)
+	Protocol::S_Move movePacket;
+	Protocol::PosInfo* info = movePacket.mutable_info();
+	info->CopyFrom(packet.info());
+
+	SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(movePacket);
+	Broadcast(sendBuffer);
+}
+
+void Room::UpdateTick()
+{
+	DoTimer(100, &Room::UpdateTick);
+}
+
+bool Room::AddObject(ObjectRef object)
+{
+	if (_objects.find(object->GetObjectInfo()->object_id()) != _objects.end())
 		return false;
 
-	_players.emplace(player->_playerInfo->object_id(), player);
-	player->_room.store(shared_from_this());
+	_objects.emplace(object->GetObjectInfo()->object_id(), object);
+	object->SetRoom(GetRoomRef());
 
 	return true;
 }
 
-bool Room::LeavePlayer(uint64 objectId)
+bool Room::RemoveObject(uint64 objectId)
 {
 	// 없다면 문제가 있다.
-	if (_players.find(objectId) == _players.end())
+	if (_objects.find(objectId) == _objects.end())
 		return false;
 
-	PlayerRef player = _players[objectId];
-	player->_room.store(std::weak_ptr<Room>());
-	_players.erase(objectId);
+	ObjectRef object = _objects[objectId];
+	PlayerRef player = dynamic_pointer_cast<Player>(object);
+
+	std::atomic<std::weak_ptr<Room>> room;
+	room.store(std::weak_ptr<Room>());
+
+	if (player)
+		player->SetRoom(std::weak_ptr<Room>());
+
+	_objects.erase(objectId);
 
 	return true;
 }
@@ -128,13 +165,15 @@ bool Room::LeavePlayer(uint64 objectId)
 void Room::Broadcast(SendBufferRef sendBuffer, uint64 exceptId)
 {
 	// TODO : 만약 순회 도중에 플레이어가 나간다면 문제가 생길 수 있다. 이런 경우 다른 곳에 복사하여 복사본을 돌리는 게 좋다.
-	for (auto& item :  _players)
+	for (auto& item : _objects)
 	{
-		PlayerRef player = item.second;
-		if (exceptId == player->_playerInfo->object_id())
+		PlayerRef player = dynamic_pointer_cast<Player>(item.second);
+		if (player == nullptr)
+			continue;
+		if (player->GetObjectInfo()->object_id() == exceptId)
 			continue;
 
-		if (GameSessionRef session = player->_session.lock())
+		if (GameSessionRef session = player->GetSession())
 			session->Send(sendBuffer);
 	}
 }

@@ -31,7 +31,7 @@ bool Accepter::StartAccept(ServerServiceRef service)
 	if (INVALID_SOCKET == _socket)
 		return false;
 
-	if (false == _service->AddIocpObjectToTask(shared_from_this()))
+	if (false == _service->GetIocpCore()->Register(shared_from_this()))
 		return false;
 
 	if (false == SocketUtils::SetReuseAddress(_socket, true))
@@ -62,7 +62,7 @@ void Accepter::Dispatch(IocpEvent* iocpEvent, int32 numOfBytes)
 {
 	UNREFERENCED_PARAMETER(numOfBytes);
 
-	ASSERT_CRASH(iocpEvent->_eventType == EventType::ACCEPT);
+	ASSERT_CRASH(EventType::ACCEPT == iocpEvent->_eventType);
 	AcceptEvent* acceptEvent = static_cast<AcceptEvent*>(iocpEvent);
 	ProcessAccept(acceptEvent);
 }

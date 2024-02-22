@@ -19,48 +19,21 @@
     <Filter Include="Utils\Math">
       <UniqueIdentifier>{308bf3f5-1b60-4c87-acce-92a2a7709110}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Thread">
+      <UniqueIdentifier>{fc9ac098-907b-4809-a8f0-fbb8fa66a031}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Common\pch.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\System.cpp">
+    <ClCompile Include="Common\CoreGlobal.cpp">
       <Filter>Common</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\IocpCore.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\IocpEvent.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\NetworkAddress.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\Service.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\Session.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\SocketUtils.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\Task.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\TaskManager.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\Thread.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\ThreadManager.cpp">
-      <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="Memory\StreamBuffer.cpp">
       <Filter>Memory</Filter>
     </ClCompile>
-    <ClCompile Include="Common\Tls.cpp">
+    <ClCompile Include="Common\CoreTLS.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Memory\SendBuffer.cpp">
@@ -68,9 +41,6 @@
     </ClCompile>
     <ClCompile Include="Common\LibraryPch.cpp">
       <Filter>Common</Filter>
-    </ClCompile>
-    <ClCompile Include="NetworkEngine\Accepter.cpp">
-      <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="Utils\LockQueue.cpp">
       <Filter>Utils</Filter>
@@ -87,11 +57,35 @@
     <ClCompile Include="Job\JobTimer.cpp">
       <Filter>Job</Filter>
     </ClCompile>
-    <ClCompile Include="NetworkEngine\RecvBuffer.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
     <ClCompile Include="Utils\Math\MathUtils.cpp">
       <Filter>Utils\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Thread\ThreadManager.cpp">
+      <Filter>Thread</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\Accepter.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\IocpCore.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\IocpEvent.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\NetworkAddress.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\RecvBuffer.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\Service.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\Session.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\SocketUtils.cpp">
+      <Filter>Network</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -101,7 +95,7 @@
     <ClInclude Include="Common\pch.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\System.h">
+    <ClInclude Include="Common\CoreGlobal.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Common\Singleton.h">
@@ -109,39 +103,6 @@
     </ClInclude>
     <ClInclude Include="Common\Types.h">
       <Filter>Common</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\IocpCore.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\IocpEvent.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\Accepter.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\NetworkAddress.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\Service.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\Session.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\SocketUtils.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\Task.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\TaskManager.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\Thread.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="NetworkEngine\ThreadManager.h">
-      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Memory\ObjectPool.h">
       <Filter>Memory</Filter>
@@ -152,7 +113,7 @@
     <ClInclude Include="Memory\StreamBuffer.h">
       <Filter>Memory</Filter>
     </ClInclude>
-    <ClInclude Include="Common\Tls.h">
+    <ClInclude Include="Common\CoreTLS.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Memory\SendBuffer.h">
@@ -176,11 +137,35 @@
     <ClInclude Include="Job\JobTimer.h">
       <Filter>Job</Filter>
     </ClInclude>
-    <ClInclude Include="NetworkEngine\RecvBuffer.h">
-      <Filter>Network</Filter>
-    </ClInclude>
     <ClInclude Include="Utils\Math\MathUtils.h">
       <Filter>Utils\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Thread\ThreadManager.h">
+      <Filter>Thread</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\Accepter.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\IocpCore.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\IocpEvent.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\NetworkAddress.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\RecvBuffer.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\Service.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\Session.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\SocketUtils.h">
+      <Filter>Network</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

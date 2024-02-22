@@ -52,7 +52,7 @@ protected:
 
 private:
 								/* 인터페이스 구현 */
-	virtual HANDLE				GetHandle()														override { return reinterpret_cast<HANDLE>(_socket); }
+	virtual HANDLE				GetHandle()													override { return reinterpret_cast<HANDLE>(_socket); }
 	virtual void				Dispatch(class IocpEvent* iocpEvent, int32 numOfBytes = 0)	override;
 
 								/* 전송 관련 */

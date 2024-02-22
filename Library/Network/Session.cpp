@@ -1,7 +1,6 @@
 ﻿#include "pch.h"
 #include "Session.h"
 #include "SocketUtils.h"
-#include "TaskManager.h"
 #include "../Memory/SendBuffer.h"
 
 /*--------------
@@ -15,6 +14,7 @@ Session::Session()
 
 Session::~Session()
 {
+	std::cout << "~Session" << std::endl;
 	SocketUtils::Close(_socket);
 }
 
@@ -305,7 +305,6 @@ int32 PacketSession::OnRecv(BYTE* buffer, int32 len)
 
 		// 패킷 조립 성공
 		OnRecvPacket(&buffer[processLen], header.size);
-
 		processLen += header.size;
 	}
 

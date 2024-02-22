@@ -14,7 +14,6 @@ enum class EventType : uint8
 /*--------------
 	IocpEvent
 ---------------*/
-
 class IocpEvent : public OVERLAPPED
 {
 public:
@@ -30,7 +29,6 @@ public:
 /*----------------
 	ConnectEvent
 -----------------*/
-
 class ConnectEvent : public IocpEvent
 {
 public:
@@ -40,7 +38,6 @@ public:
 /*--------------------
 	DisconnectEvent
 ----------------------*/
-
 class DisconnectEvent : public IocpEvent
 {
 public:
@@ -50,7 +47,6 @@ public:
 /*----------------
 	AcceptEvent
 -----------------*/
-
 class AcceptEvent : public IocpEvent
 {
 public:
@@ -63,7 +59,6 @@ public:
 /*----------------
 	RecvEvent
 -----------------*/
-
 class RecvEvent : public IocpEvent
 {
 public:
@@ -73,13 +68,11 @@ public:
 /*----------------
 	SendEvent
 -----------------*/
-
 class SendEvent : public IocpEvent
 {
 public:
 	SendEvent();
 
 public:
-#pragma TODO("여기 나중에 확인 필요")
 	std::vector<SendBufferRef> _sendBuffers;
 };

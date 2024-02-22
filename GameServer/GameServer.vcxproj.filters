@@ -1,10 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="소스 파일">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
     <Filter Include="Common">
       <UniqueIdentifier>{aa7beac8-b124-4bff-a98a-a402c58ae3cc}</UniqueIdentifier>
     </Filter>
@@ -20,13 +16,20 @@
     <Filter Include="Utils">
       <UniqueIdentifier>{1d3568af-da16-4c46-827d-56e217f2eb85}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameContents\Object">
+      <UniqueIdentifier>{93881087-34f5-4547-8886-afff1754169f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Main">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="GameSession.cpp">
-      <Filter>소스 파일</Filter>
+      <Filter>Main</Filter>
     </ClCompile>
     <ClCompile Include="GameSessionManager.cpp">
-      <Filter>소스 파일</Filter>
+      <Filter>Main</Filter>
     </ClCompile>
     <ClCompile Include="Common\pch.cpp">
       <Filter>Common</Filter>
@@ -40,9 +43,6 @@
     <ClCompile Include="Protocol\Struct.pb.cc">
       <Filter>Protocol</Filter>
     </ClCompile>
-    <ClCompile Include="GameContents\Player.cpp">
-      <Filter>GameContents</Filter>
-    </ClCompile>
     <ClCompile Include="GameContents\Room.cpp">
       <Filter>GameContents</Filter>
     </ClCompile>
@@ -53,15 +53,24 @@
       <Filter>Utils</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp">
-      <Filter>소스 파일</Filter>
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="GameContents\Object\Player.cpp">
+      <Filter>GameContents\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="GameContents\Object\Object.cpp">
+      <Filter>GameContents\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="GameContents\Object\Creature.cpp">
+      <Filter>GameContents\Object</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameSession.h">
-      <Filter>소스 파일</Filter>
+      <Filter>Main</Filter>
     </ClInclude>
     <ClInclude Include="GameSessionManager.h">
-      <Filter>소스 파일</Filter>
+      <Filter>Main</Filter>
     </ClInclude>
     <ClInclude Include="Common\pch.h">
       <Filter>Common</Filter>
@@ -78,14 +87,20 @@
     <ClInclude Include="Protocol\Struct.pb.h">
       <Filter>Protocol</Filter>
     </ClInclude>
-    <ClInclude Include="GameContents\Player.h">
-      <Filter>GameContents</Filter>
-    </ClInclude>
     <ClInclude Include="GameContents\Room.h">
       <Filter>GameContents</Filter>
     </ClInclude>
     <ClInclude Include="Utils\ObjectUtils.h">
       <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="GameContents\Object\Player.h">
+      <Filter>GameContents\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="GameContents\Object\Object.h">
+      <Filter>GameContents\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="GameContents\Object\Creature.h">
+      <Filter>GameContents\Object</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

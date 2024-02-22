@@ -18,16 +18,15 @@
 
 #include "../Common/Types.h"
 #include "../Common/Macro.h"
-#include "../Common/tls.h"
-#include "../Common/System.h"
+#include "CoreTLS.h"
+#include "../Common/CoreGlobal.h"
 
 #include "../Memory/ObjectPool.h"
 #include "../Memory/SendBuffer.h"
 
-#include "../NetworkEngine/Task.h"
-#include "../NetworkEngine/Service.h"
-#include "../NetworkEngine/NetworkAddress.h"
-#include "../NetworkEngine/Session.h"
+#include "../Network/Service.h"
+#include "../Network/NetworkAddress.h"
+#include "../Network/Session.h"
 
 #include "../Job/JobTimer.h"
 #include "../Job/JobQueue.h"

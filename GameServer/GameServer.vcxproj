@@ -22,7 +22,9 @@
     <ClCompile Include="Common\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="GameContents\Player.cpp" />
+    <ClCompile Include="GameContents\Object\Creature.cpp" />
+    <ClCompile Include="GameContents\Object\Object.cpp" />
+    <ClCompile Include="GameContents\Object\Player.cpp" />
     <ClCompile Include="GameContents\Room.cpp" />
     <ClCompile Include="GameSession.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
@@ -45,7 +47,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\pch.h" />
-    <ClInclude Include="GameContents\Player.h" />
+    <ClInclude Include="GameContents\Object\Creature.h" />
+    <ClInclude Include="GameContents\Object\Object.h" />
+    <ClInclude Include="GameContents\Object\Player.h" />
     <ClInclude Include="GameContents\Room.h" />
     <ClInclude Include="GameSession.h" />
     <ClInclude Include="GameSessionManager.h" />
@@ -185,6 +189,7 @@
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <ExceptionHandling>Async</ExceptionHandling>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>

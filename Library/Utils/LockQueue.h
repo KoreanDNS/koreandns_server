@@ -32,8 +32,12 @@ public:
 	void PopAll(OUT std::vector<T>& items)
 	{
 		std::lock_guard scoped(_lock);
+
+		if (items.capacity() < _items.size())
+			items.reserve(_items.size());
+
 		while (T item = PopNoLock())
-			items.push_back(item);
+			items.emplace_back(item);
 	}
 
 	void Clear()

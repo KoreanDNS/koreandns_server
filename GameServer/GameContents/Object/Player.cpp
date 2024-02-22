@@ -3,10 +3,9 @@
 
 Player::Player()
 {
-	_playerInfo = new Protocol::PlayerInfo();
 }
 
 Player::~Player()
 {
-	delete _playerInfo;
+	std::cout << "플레이어 소멸" << std::endl;
 }

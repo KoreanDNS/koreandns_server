@@ -17,38 +17,36 @@ enum class ServiceType : uint8
 	Service
 --------------*/
 
-using SessionFactory = std::function<SessionRef(void)>;
+using SessionFactory = std::function<SessionRef()>;
 
 class Service : public std::enable_shared_from_this<Service>
 {
 public:
-	Service(ServiceType type, NetworkAddress address, SessionFactory factory, int32 maxSessionCount = 1);
+	Service(ServiceType type, NetworkAddress address, IocpCoreRef core, SessionFactory factory, int32 maxSessionCount = 1);
 	virtual ~Service();
 
-	bool				CreateDefaultTask();
-	virtual bool		Start()	= 0;
-	bool				CanStart() { return _sessionFactory != nullptr; }
+	virtual bool		Start()									= 0;
+	bool				CanStart()								{ return _sessionFactory != nullptr; }
 
 	virtual void		CloseService();
-	void				SetSessionFactory(SessionFactory func) { _sessionFactory = func; }
+	void				SetSessionFactory(SessionFactory func)	{ _sessionFactory = func; }
 
+	void				Broadcast(SendBufferRef sendBuffer);
 	SessionRef			CreateSession();
 	void				AddSession(SessionRef session);
 	void				ReleaseSession(SessionRef session);
-	int32				GetCurrentSessionCount() { return _sessionCount; }
-	int32				GetMaxSessionCount() { return _maxSessionCount; }
+	int32				GetCurrentSessionCount()				{ return _sessionCount; }
+	int32				GetMaxSessionCount()					{ return _maxSessionCount; }
 
-	ServiceType			GetServiceType() { return _type; }
-	NetworkAddress		GetNetworkAddress() { return _networkAddress; }
-
-	bool				RegisterTask(uint32 taskId, BaseIocpService* iocpServiceObject);
-	bool				StartTask(uint32 taskId, uint32 threadCount, uint32 stackSize, int32 priority);
-	bool				AddIocpObjectToTask(IocpObjectRef iocpObject);
+	ServiceType			GetServiceType()						{ return _type; }
+	NetworkAddress		GetNetworkAddress()						{ return _networkAddress; }
+	IocpCoreRef&		GetIocpCore()							{ return _iocpCore; }
 
 protected:
 	std::mutex				_lock;
 	ServiceType				_type;
 	NetworkAddress			_networkAddress;
+	IocpCoreRef				_iocpCore;
 
 	std::set<SessionRef>	_sessions;
 	int32					_sessionCount;
@@ -63,7 +61,7 @@ protected:
 class ClientService : public Service
 {
 public:
-	ClientService(NetworkAddress targetAddress, SessionFactory factory, int32 maxSessionCount = 1);
+	ClientService(NetworkAddress targetAddress, IocpCoreRef core, SessionFactory factory, int32 maxSessionCount = 1);
 	virtual ~ClientService() {}
 
 	virtual bool	Start() override;
@@ -77,7 +75,7 @@ public:
 class ServerService : public Service
 {
 public:
-	ServerService(NetworkAddress targetAddress, SessionFactory factory, int32 maxSessionCount = 1);
+	ServerService(NetworkAddress targetAddress, IocpCoreRef core, SessionFactory factory, int32 maxSessionCount = 1);
 	virtual ~ServerService() {}
 
 	virtual bool	Start() override;

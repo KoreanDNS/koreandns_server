@@ -31,7 +31,7 @@ bool SocketUtils::BindWindowsFunction(SOCKET socket, GUID guid, LPVOID* fn)
 
 SOCKET SocketUtils::CreateSocket()
 {
-	return ::WSASocketW(AF_INET, SOCK_STREAM, IPPROTO_TCP, NULL, 0, WSA_FLAG_OVERLAPPED);
+	return ::WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, NULL, 0, WSA_FLAG_OVERLAPPED);
 }
 
 bool SocketUtils::SetLinger(SOCKET socket, uint16 on_off, uint16 linger)
@@ -91,7 +91,7 @@ bool SocketUtils::Listen(SOCKET socket, int32 backlog)
 
 void SocketUtils::Close(SOCKET& socket)
 {
-	if (socket != INVALID_SOCKET)
+	if (INVALID_SOCKET != socket)
 		::closesocket(socket);
 
 	socket = INVALID_SOCKET;
