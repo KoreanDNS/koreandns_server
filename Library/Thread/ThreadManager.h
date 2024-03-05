@@ -14,7 +14,9 @@ public:
 	ThreadManager();
 	~ThreadManager();
 
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	void	Launch(class Service* service, std::function<void(void)> callback);
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 	HANDLE	Launch(std::function<void(void)> callback);
 	void	Join();
 

@@ -16,13 +16,17 @@ Service::Service(ServiceType type, NetworkAddress address, IocpCoreRef core, Ses
 		_maxSessionCount(maxSessionCount)
 {
 	UNREFERENCED_PARAMETER(CORE_GLOBAL);
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	_threadHandler.exitRequest = false;
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 }
 
 Service::~Service()
 {
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	_threadHandler.exitRequest = true;
 	::WaitForMultipleObjects(static_cast<DWORD>(_threadHandler.threads.size()), _threadHandler.threads.data(), TRUE, INFINITE);
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 }
 
 void Service::CloseService()
@@ -104,11 +108,19 @@ bool ServerService::Start()
 		return false;
 
 	ServerServiceRef service = static_pointer_cast<ServerService>(shared_from_this());
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	_accepter = std::make_shared<Accepter>(service);
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+	_accepter = std::make_shared<Accepter>();
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 	if (nullptr == _accepter)
 		return false;
 
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	if (false == _accepter->StartAccept())
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+	if (false == _accepter->StartAccept(service))
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 		return false;
 
 	return true;

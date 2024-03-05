@@ -19,10 +19,12 @@ ThreadManager::~ThreadManager()
 	Join();
 }
 
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 void ThreadManager::Launch(Service* service, std::function<void(void)> callback)
 {
 	service->SetThreadHandle(Launch(callback));
 }
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 
 HANDLE ThreadManager::Launch(std::function<void(void)> callback)
 {

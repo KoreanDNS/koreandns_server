@@ -13,12 +13,20 @@ class ServerService;
 class Accepter : public IocpObject
 {
 public:
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	Accepter(ServerServiceRef& service);
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+	Accepter();
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 	~Accepter();
 
 public:
 	/* 외부에서 사용 */
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	bool			StartAccept();
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+	bool			StartAccept(ServerServiceRef service);
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 	void			CloseSocket()			{ SocketUtils::Close(_socket); }
 
 public:
@@ -34,5 +42,9 @@ private:
 protected:
 	SOCKET							_socket;
 	std::vector<AcceptEvent*>		_acceptEvents;
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	ServerServiceRef&				_service;
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+	ServerServiceRef				_service;
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 };

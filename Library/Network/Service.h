@@ -20,11 +20,13 @@ using SessionFactory = std::function<SessionRef()>;
 
 class Service : public std::enable_shared_from_this<Service>
 {
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	struct ThreadHandler
 	{
 		bool				exitRequest;
 		std::vector<HANDLE>	threads;
 	};
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 
 public:
 	Service(ServiceType type, NetworkAddress address, IocpCoreRef core, SessionFactory factory, int32 maxSessionCount = 1);
@@ -47,8 +49,10 @@ public:
 	NetworkAddress		GetNetworkAddress()						{ return _networkAddress; }
 	IocpCoreRef&		GetIocpCore()							{ return _iocpCore; }
 
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	void				SetThreadHandle(HANDLE thread)			{ std::lock_guard scoped_lock(_lock); _threadHandler.threads.emplace_back(thread); }
 	bool				IsExitRequestedThread()					{ return _threadHandler.exitRequest; }
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 
 protected:
 	std::mutex				_lock;
@@ -61,7 +65,9 @@ protected:
 	int32					_maxSessionCount;
 	SessionFactory			_sessionFactory;
 
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	ThreadHandler			_threadHandler;
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 };
 
 /*-----------------

@@ -9,9 +9,14 @@
 	Accepter
 ---------------*/
 
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 Accepter::Accepter(ServerServiceRef& service)
 	: _socket(INVALID_SOCKET)
 	, _service(service)
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+Accepter::Accepter()
+	: _socket(INVALID_SOCKET)
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 {
 }
 
@@ -22,8 +27,17 @@ Accepter::~Accepter()
 		ObjectPool<AcceptEvent>::Free(acceptEvent);
 }
 
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 bool Accepter::StartAccept()
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+bool Accepter::StartAccept(ServerServiceRef service)
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 {
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+	_service = service;
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING;
+
 	if (nullptr == _service)
 		return false;
 

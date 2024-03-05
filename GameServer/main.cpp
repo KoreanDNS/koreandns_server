@@ -18,7 +18,11 @@ enum
 
 void DoWorkerJob(ServerServiceRef& service)
 {
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	while (false == service->IsExitRequestedThread())
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+	while (true)
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 	{
 		LEndTickCount = ::GetTickCount64() + WORKER_TICK;
 
@@ -48,7 +52,11 @@ int main(void)
 
 	for (int32 i = 0; i < 5; i++)
 	{
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 		CORE_GLOBAL.GetThreadManager().Launch(service.get(), [&service]()->void
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+		CORE_GLOBAL.GetThreadManager().Launch([&service]()->void
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 		{
 			DoWorkerJob(service);
 		});
