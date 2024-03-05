@@ -16,10 +16,13 @@ Service::Service(ServiceType type, NetworkAddress address, IocpCoreRef core, Ses
 		_maxSessionCount(maxSessionCount)
 {
 	UNREFERENCED_PARAMETER(CORE_GLOBAL);
+	_threadHandler.exitRequest = false;
 }
 
 Service::~Service()
 {
+	_threadHandler.exitRequest = true;
+	::WaitForMultipleObjects(static_cast<DWORD>(_threadHandler.threads.size()), _threadHandler.threads.data(), TRUE, INFINITE);
 }
 
 void Service::CloseService()
@@ -37,7 +40,6 @@ void Service::Broadcast(SendBufferRef sendBuffer)
 SessionRef Service::CreateSession()
 {
 	SessionRef session = _sessionFactory();
-#pragma TODO("service는 weak_ptr로 해뒀는데, 왜 그렇게 해둔지 파악해야함..")
 	session->SetService(shared_from_this());
 
 	if (false == _iocpCore->Register(session))
@@ -54,18 +56,12 @@ void Service::AddSession(SessionRef session)
 	_sessions.insert(session);
 }
 
-#pragma TODO("여기 있지 말고 나중에 지우자. 테스트 용도로 만든 거라서")
-HANDLE GModuleIoHandle;
-
 void Service::ReleaseSession(SessionRef session)
 {
 	std::lock_guard lock(_lock);
 
 	ASSERT_CRASH(0 != _sessions.erase(session));
 	--_sessionCount;
-
-#pragma TODO("여기 있지 말고 나중에 지우자. 테스트 용도로 만든 거라서")
-	::PostQueuedCompletionStatus(GModuleIoHandle, 0, _sessionCount, nullptr);
 }
 
 /*-----------------
@@ -107,12 +103,12 @@ bool ServerService::Start()
 	if (false == CanStart())
 		return false;
 
-	_accepter = MakeSharedFromObjectPool<Accepter>();
+	ServerServiceRef service = static_pointer_cast<ServerService>(shared_from_this());
+	_accepter = std::make_shared<Accepter>(service);
 	if (nullptr == _accepter)
 		return false;
 
-	ServerServiceRef service = static_pointer_cast<ServerService>(shared_from_this());
-	if (false == _accepter->StartAccept(service))
+	if (false == _accepter->StartAccept())
 		return false;
 
 	return true;

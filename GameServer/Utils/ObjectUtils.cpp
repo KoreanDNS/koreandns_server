@@ -3,20 +3,20 @@
 #include "GameContents/Object/Player.h"
 #include "GameSession.h"
 
-std::atomic<int64> ObjectUtils::_s_idGenerator = 1;
-
 ObjectRef ObjectUtils::CreateObject()
 {
-	// ID »ý¼º±â
-	int64 newId = _s_idGenerator.fetch_add(1);
-
 	//
-	PlayerRef player = MakeSharedFromObjectPool<Player>();
-	player->GetObjectInfo()->set_object_id(newId);
+	Protocol::ObjectInfo objectInfo;
+	objectInfo.set_object_id(static_cast<uint64>(ObjectTypeId::GetSingleton().GetPlayerTypeId()) << 32);
+	ObjectRef object = OBJECT_FACTORY.Create(&objectInfo);
+	return object;
+}
 
-	//player->SetSession(session);
-	//session->SetPlayer(player);
+ObjectRef ObjectUtils::CreatePlayer(GameSessionRef session)
+{
+	PlayerRef player = std::static_pointer_cast<Player>(CreateObject());
+	player->SetSession(session);
+	session->SetPlayer(player);
 
 	return player;
 }
-

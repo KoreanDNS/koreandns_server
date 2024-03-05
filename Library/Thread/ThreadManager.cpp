@@ -11,7 +11,7 @@
 ThreadManager::ThreadManager()
 {
 	// Main Thread
-	InitTLS();
+	InitializeTLS();
 }
 
 ThreadManager::~ThreadManager()
@@ -19,16 +19,23 @@ ThreadManager::~ThreadManager()
 	Join();
 }
 
-void ThreadManager::Launch(std::function<void(void)> callback)
+void ThreadManager::Launch(Service* service, std::function<void(void)> callback)
+{
+	service->SetThreadHandle(Launch(callback));
+}
+
+HANDLE ThreadManager::Launch(std::function<void(void)> callback)
 {
 	std::lock_guard scoped(_lock);
 
-	_threads.push_back(std::thread([callback]()->void
+	_threads.emplace_back(std::thread([callback]()->void
 	{
-		InitTLS();
+		InitializeTLS();
 		callback();
 		DestroyTLS();
 	}));
+
+	return _threads.back().native_handle();
 }
 
 void ThreadManager::Join()
@@ -41,9 +48,9 @@ void ThreadManager::Join()
 	_threads.clear();
 }
 
-void ThreadManager::InitTLS()
+void ThreadManager::InitializeTLS()
 {
-	static std::atomic<uint32> SThreadId	= 1;
+	static std::atomic<uint32> SThreadId	= 0;
 	LThreadId								= SThreadId.fetch_add(1);
 }
 
@@ -60,7 +67,7 @@ void ThreadManager::DoGlobalQueueWork()
 		if (LEndTickCount < now)
 			break;
 
-		JobQueueRef jobQueue = CORE_GLOBAL.GetGlobalQueue()->Pop();
+		JobQueueRef jobQueue = CORE_GLOBAL.GetGlobalQueue().Pop();
 		if (nullptr == jobQueue)
 			break;
 
@@ -71,5 +78,5 @@ void ThreadManager::DoGlobalQueueWork()
 void ThreadManager::DistributeReservedJobs()
 {
 	uint64 now = ::GetTickCount64();
-	CORE_GLOBAL.GetJobTimer()->Distribute(now);
+	CORE_GLOBAL.GetJobTimer().Distribute(now);
 }

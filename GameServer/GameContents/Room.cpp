@@ -27,8 +27,9 @@ bool Room::HandleEnterObject(ObjectRef object)
 	object->GetPosInfo()->set_yaw(MathUtils::GetRandom(0.f, 100.f));
 
 	// 입장 사실을 신입 플레이어에게 알린다
-	if (PlayerRef player = dynamic_pointer_cast<Player>(object))
+	if (object->IsPlayer())
 	{
+		PlayerRef player = std::static_pointer_cast<Player>(object);
 		Protocol::S_EnterGame enterGamePacket;
 		enterGamePacket.set_success(success);
 
@@ -53,8 +54,9 @@ bool Room::HandleEnterObject(ObjectRef object)
 	}
 
 	// 기존 입장한 플레이어 목록을 신입 플레이어한테 전송해준다.
-	if (PlayerRef player = dynamic_pointer_cast<Player>(object))
+	if (object->IsPlayer())
 	{
+		PlayerRef player = std::static_pointer_cast<Player>(object);
 		Protocol::S_Spawn spawnPacket;
 
 		for (auto& item : _objects)
@@ -80,8 +82,9 @@ bool Room::HandleLeaveObject(ObjectRef object)
 	bool success = RemoveObject(objectId);
 
 	// 퇴장 사실을 퇴장하는 플레이어에게 알린다.
-	if (PlayerRef player = dynamic_pointer_cast<Player>(object))
+	if (object->IsPlayer())
 	{
+		PlayerRef player = static_pointer_cast<Player>(object);
 		Protocol::S_LeaveGame leaveGamePacket;
 
 		SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(leaveGamePacket);
@@ -97,9 +100,12 @@ bool Room::HandleLeaveObject(ObjectRef object)
 		SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(despawnPacket);
 		Broadcast(sendBuffer, objectId);
 
-		if (PlayerRef player = dynamic_pointer_cast<Player>(object))
+		if (object->IsPlayer())
+		{
+			PlayerRef player = static_pointer_cast<Player>(object);
 			if (GameSessionRef session = player->GetSession())
 				session->Send(sendBuffer);
+		}
 	}
 
 	return success;
@@ -114,7 +120,10 @@ void Room::HandleMove(Protocol::C_Move packet)
 	if (_objects.find(objectId) == _objects.end())
 		return;
 
-	PlayerRef player = dynamic_pointer_cast<Player>(_objects[objectId]);
+	if (false == _objects[objectId]->IsPlayer())
+		return;
+
+	PlayerRef player = static_pointer_cast<Player>(_objects[objectId]);
 	player->GetPosInfo()->CopyFrom(packet.info());
 
 	// 이동 사실을 알린다 (본인 포함? 빼고?)
@@ -148,8 +157,10 @@ bool Room::RemoveObject(uint64 objectId)
 	if (_objects.find(objectId) == _objects.end())
 		return false;
 
-	ObjectRef object = _objects[objectId];
-	PlayerRef player = dynamic_pointer_cast<Player>(object);
+	if (false == _objects[objectId]->IsPlayer())
+		return false;
+
+	PlayerRef player = static_pointer_cast<Player>(_objects[objectId]);
 
 	std::atomic<std::weak_ptr<Room>> room;
 	room.store(std::weak_ptr<Room>());
@@ -167,10 +178,11 @@ void Room::Broadcast(SendBufferRef sendBuffer, uint64 exceptId)
 	// TODO : 만약 순회 도중에 플레이어가 나간다면 문제가 생길 수 있다. 이런 경우 다른 곳에 복사하여 복사본을 돌리는 게 좋다.
 	for (auto& item : _objects)
 	{
-		PlayerRef player = dynamic_pointer_cast<Player>(item.second);
-		if (player == nullptr)
+		if (false == item.second->IsPlayer())
 			continue;
-		if (player->GetObjectInfo()->object_id() == exceptId)
+
+		PlayerRef player = static_pointer_cast<Player>(item.second);
+		if (exceptId == player->GetObjectInfo()->object_id())
 			continue;
 
 		if (GameSessionRef session = player->GetSession())

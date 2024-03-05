@@ -10,16 +10,15 @@ class ServerService;
 /*--------------
 	Accepter
 ---------------*/
-
 class Accepter : public IocpObject
 {
 public:
-	Accepter();
+	Accepter(ServerServiceRef& service);
 	~Accepter();
 
 public:
 	/* 외부에서 사용 */
-	bool			StartAccept(ServerServiceRef service);
+	bool			StartAccept();
 	void			CloseSocket()			{ SocketUtils::Close(_socket); }
 
 public:
@@ -33,8 +32,7 @@ private:
 	void			ProcessAccept(AcceptEvent* acceptEvent);
 
 protected:
-	SOCKET						_socket;
-	std::vector<AcceptEvent*>	_acceptEvents;
-	ServerServiceRef			_service;
+	SOCKET							_socket;
+	std::vector<AcceptEvent*>		_acceptEvents;
+	ServerServiceRef&				_service;
 };
-

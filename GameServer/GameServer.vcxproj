@@ -19,6 +19,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Common\Factory.cpp" />
     <ClCompile Include="Common\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
@@ -46,6 +47,7 @@
     <ClCompile Include="Utils\ObjectUtils.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Common\Factory.h" />
     <ClInclude Include="Common\pch.h" />
     <ClInclude Include="GameContents\Object\Creature.h" />
     <ClInclude Include="GameContents\Object\Object.h" />

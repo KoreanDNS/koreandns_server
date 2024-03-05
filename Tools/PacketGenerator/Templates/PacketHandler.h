@@ -50,7 +50,7 @@ private:
 	static bool HandlePacket(ProcessFunc func, PacketSessionRef& session, BYTE* buffer, int32 len)
 	{
 		PacketType packet;
-		if (packet.ParseFromArray(buffer + sizeof(PacketHeader), len - sizeof(PacketHeader)) == false)
+		if (false == packet.ParseFromArray(buffer + sizeof(PacketHeader), len - sizeof(PacketHeader)))
 			return false;
 
 		return func(session, packet);
@@ -65,7 +65,7 @@ private:
 #if UE_BUILD_DEBUG + UE_BUILD_DEVELOPMENT + UE_BUILD_TEST + UE_BUILD_SHIPPING >= 1
 		SendBufferRef sendBuffer = MakeShared<SendBuffer>(packetSize);
 #else
-		SendBufferRef sendBuffer = CORE_GLOBAL.GetSendBufferManager()->Open(packetSize);
+		SendBufferRef sendBuffer = CORE_GLOBAL.GetSendBufferManager().Open(packetSize);
 #endif
 
 		PacketHeader* header		= reinterpret_cast<PacketHeader*>(sendBuffer->Buffer());

@@ -50,9 +50,8 @@ bool Handle_C_EnterGame(PacketSessionRef& session, Protocol::C_EnterGame& packet
 	//gameSession->GetPlayer()->IsPlayer()
 
 	// 오브젝트 생성
-	ObjectRef object = ObjectUtils::CreateObject();
-
-
+#pragma TODO("나중에~ DB에서 얻어온 정보를 바탕으로 오브젝트를 생성해야함..")
+	ObjectRef object = ObjectUtils::CreatePlayer(static_pointer_cast<GameSession>(session));
 
 	// 방에 입장
 	GRoom->DoAsync(&Room::HandleEnterObject, object);

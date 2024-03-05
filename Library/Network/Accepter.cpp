@@ -9,8 +9,9 @@
 	Accepter
 ---------------*/
 
-Accepter::Accepter()
+Accepter::Accepter(ServerServiceRef& service)
 	: _socket(INVALID_SOCKET)
+	, _service(service)
 {
 }
 
@@ -21,9 +22,8 @@ Accepter::~Accepter()
 		ObjectPool<AcceptEvent>::Free(acceptEvent);
 }
 
-bool Accepter::StartAccept(ServerServiceRef service)
+bool Accepter::StartAccept()
 {
-	_service = service;
 	if (nullptr == _service)
 		return false;
 

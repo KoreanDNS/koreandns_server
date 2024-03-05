@@ -8,6 +8,8 @@
 
 #define WIN32_LEAN_AND_MEAN // 거의 사용되지 않는 내용을 Windows 헤더에서 제외합니다.
 
+#include "../../Common/JobDefine/PRIVATE_JOB_DEF.h"
+
 #include <windows.h>
 #include <iostream>
 
@@ -18,7 +20,7 @@
 
 #include "../Common/Types.h"
 #include "../Common/Macro.h"
-#include "CoreTLS.h"
+#include "../Common/CoreTLS.h"
 #include "../Common/CoreGlobal.h"
 
 #include "../Memory/ObjectPool.h"
@@ -32,10 +34,9 @@
 #include "../Job/JobQueue.h"
 #include "../Utils/LockQueue.h"
 #include "../Job/GlobalQueue.h"
-
 #include "../Utils/Math/MathUtils.h"
+
+#include "../Thread/ThreadManager.h"
 
 #include <concurrent_queue.h>
 #include <concurrent_vector.h>
-
-//#include "../Memory/StreamBuffer.h"

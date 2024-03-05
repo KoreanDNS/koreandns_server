@@ -19,7 +19,7 @@ void JobQueue::Push(JobRef job)
 			Execute();
 		else
 			// 여유 있는 다른 쓰레드가 실행하도록 GlobalQueue에 넘긴다
-			CORE_GLOBAL.GetGlobalQueue()->Push(shared_from_this());
+			CORE_GLOBAL.GetGlobalQueue().Push(shared_from_this());
 	}
 }
 
@@ -49,7 +49,7 @@ void JobQueue::Execute()
 		{
 			LCurrentJobQueue = nullptr;
 			// 여유 있는 다른 쓰레드가 실행하도록 GlobalQueue에 넘긴다
-			CORE_GLOBAL.GetGlobalQueue()->Push(shared_from_this());
+			CORE_GLOBAL.GetGlobalQueue().Push(shared_from_this());
 			break;
 		}
 	}

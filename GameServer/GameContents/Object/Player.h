@@ -1,10 +1,13 @@
 #pragma once
+#include "Common/Factory.h"
 #include "GameContents/Room.h"
 #include "GameContents/Object/Creature.h"
 
 class Player : public Creature
 {
 public:
+	REGISTER(Player)
+
 	Player();
 	virtual ~Player();
 

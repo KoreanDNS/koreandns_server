@@ -25,7 +25,7 @@ public:
 	void DoTimer(uint64 tickAfter, CallbackType&& callback)
 	{
 		JobRef job = MakeSharedFromObjectPool<Job>(std::move(callback));
-		CORE_GLOBAL.GetJobTimer()->Reserve(tickAfter, shared_from_this(), job);
+		CORE_GLOBAL.GetJobTimer().Reserve(tickAfter, shared_from_this(), job);
 	}
 
 	template<typename T, typename Ret, typename... Args>
@@ -33,7 +33,7 @@ public:
 	{
 		std::shared_ptr<T> owner = static_pointer_cast<T>(shared_from_this());
 		JobRef job = MakeSharedFromObjectPool<Job>(owner, memFunc, std::forward<Args>(args)...);
-		CORE_GLOBAL.GetJobTimer()->Reserve(tickAfter, shared_from_this(), job);
+		CORE_GLOBAL.GetJobTimer().Reserve(tickAfter, shared_from_this(), job);
 	}
 
 	void					ClearJobs() { _jobs.Clear(); }

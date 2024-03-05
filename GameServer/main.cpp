@@ -8,6 +8,8 @@
 #include "Protocol/Protocol.pb.h"
 #include "Protocol/ServerPacketHandler.h"
 #include "../Library/Thread/ThreadManager.h"
+#include "GameContents/Object/Player.h"
+#include "Utils/ObjectUtils.h"
 
 enum
 {
@@ -16,7 +18,7 @@ enum
 
 void DoWorkerJob(ServerServiceRef& service)
 {
-	while (true)
+	while (false == service->IsExitRequestedThread())
 	{
 		LEndTickCount = ::GetTickCount64() + WORKER_TICK;
 
@@ -34,7 +36,6 @@ void DoWorkerJob(ServerServiceRef& service)
 int main(void)
 {
 	//g_hModuleIOHandle = CreateIoCompletionPort( INVALID_HANDLE_VALUE, NULL, 0, 0);
-
 	ServerPacketHandler::Initialize();
 
 	ServerServiceRef service = std::make_shared<ServerService>(
@@ -47,38 +48,38 @@ int main(void)
 
 	for (int32 i = 0; i < 5; i++)
 	{
-		CORE_GLOBAL.GetThreadManager()->Launch([&service]()->void
+		CORE_GLOBAL.GetThreadManager().Launch(service.get(), [&service]()->void
 		{
 			DoWorkerJob(service);
 		});
 	}
 
-	Protocol::S_Login pkt;
-	auto x = pkt.players();
+	//Protocol::S_Login pkt;
+	//auto x = pkt.players();
 
-	auto sendBuffer = ServerPacketHandler::MakeSendBuffer(pkt);
+	//auto sendBuffer = ServerPacketHandler::MakeSendBuffer(pkt);
+
+	////while (true)
+	////{
+	////	//GGameSessionManager.Broadcast()
+	////}
+
+	//char sendData[1000] = "Hello World";
 
 	//while (true)
 	//{
-	//	//GGameSessionManager.Broadcast()
+	//	//SendBufferRef sendBuffer		= CORE_GLOBAL.GetSendBufferManager()->Open();
+
+	//	//BYTE* buffer					= sendBuffer->Buffer();
+	//	//((PacketHeader*)buffer)->size	= (sizeof(sendData) + sizeof(PacketHeader));
+	//	//((PacketHeader*)buffer)->id	= 1; // 1 : Hello Msg
+	//	//::memcpy(&buffer[4], sendData, sizeof(sendData));
+	//	//sendBuffer->Close((sizeof(sendData) + sizeof(PacketHeader)));
+
+	//	//GGameSessionManager.Broadcast(sendBuffer);
+
+	//	//std::this_thread::sleep_for(std::chrono::milliseconds(250));
 	//}
-
-	char sendData[1000] = "Hello World";
-
-	while (true)
-	{
-		SendBufferRef sendBuffer		= CORE_GLOBAL.GetSendBufferManager()->Open();
-
-		BYTE* buffer					= sendBuffer->Buffer();
-		((PacketHeader*)buffer)->size	= (sizeof(sendData) + sizeof(PacketHeader));
-		((PacketHeader*)buffer)->id	= 1; // 1 : Hello Msg
-		::memcpy(&buffer[4], sendData, sizeof(sendData));
-		sendBuffer->Close((sizeof(sendData) + sizeof(PacketHeader)));
-
-		GGameSessionManager.Broadcast(sendBuffer);
-
-		std::this_thread::sleep_for(std::chrono::milliseconds(250));
-	}
 
 	return 0;
 }

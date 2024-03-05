@@ -11,7 +11,6 @@ public:
 
 private:
 	std::mutex							_lock;
-#pragma TODO("vector로 변경하는 방법을 찾아보자.")
 	std::unordered_set<GameSessionRef>	_sessions;
 };
 

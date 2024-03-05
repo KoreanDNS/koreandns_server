@@ -49,7 +49,7 @@ int main(void)
 
 	ASSERT_CRASH(service->Start());
 
-	Sleep(INFINITE);
+	std::this_thread::sleep_for(std::chrono::milliseconds(INFINITE));
 
 	return 0;
 }

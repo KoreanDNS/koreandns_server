@@ -2,10 +2,10 @@
 
 class ObjectUtils
 {
-public:
+private:
 	static ObjectRef CreateObject();
 
-private:
-	static std::atomic<int64> _s_idGenerator;
+public:
+	static ObjectRef CreatePlayer(GameSessionRef session);
 };
 

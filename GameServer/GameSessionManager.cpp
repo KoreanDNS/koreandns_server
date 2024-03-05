@@ -4,7 +4,6 @@
 
 GameSessionManager GGameSessionManager;
 
-#pragma TODO("WRITE_LOCK을 없애고 tbb 비동기를 이용할 수 있는지 확인해보자.")
 void GameSessionManager::Add(GameSessionRef session)
 {
 	std::lock_guard scoped(_lock);

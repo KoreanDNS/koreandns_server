@@ -64,6 +64,9 @@
     <ClCompile Include="GameContents\Object\Creature.cpp">
       <Filter>GameContents\Object</Filter>
     </ClCompile>
+    <ClCompile Include="Common\Factory.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameSession.h">
@@ -101,6 +104,9 @@
     </ClInclude>
     <ClInclude Include="GameContents\Object\Creature.h">
       <Filter>GameContents\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\Factory.h">
+      <Filter>Common</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

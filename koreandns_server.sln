@@ -19,6 +19,11 @@ Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "PacketGenerator", "Tools\Pa
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{38661465-8822-4210-BA48-5E545A243AC8}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Job Defines", "Job Defines", "{651A5946-7B5B-4C16-A660-0834CE0472AD}"
+	ProjectSection(SolutionItems) = preProject
+		Common\JobDefine\PRIVATE_JOB_DEF.h = Common\JobDefine\PRIVATE_JOB_DEF.h
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

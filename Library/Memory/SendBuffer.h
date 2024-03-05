@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include <array>
+#include <vector>
+
 #include "concurrent_queue.h"
 
 class SendBufferChunk;
@@ -40,7 +42,11 @@ public:
 	SendBufferChunk();
 	~SendBufferChunk();
 
+#ifdef REFACTORING_SEND_BUFFER_CHUNK_V1
+	void				Reset(uint32 allocSize);
+#else // REFACTORING_SEND_BUFFER_CHUNK_V1
 	void				Reset();
+#endif // REFACTORING_SEND_BUFFER_CHUNK_V1
 	SendBufferRef		Open(uint32 allocSize);
 	void				Close(uint32 writeSize);
 
@@ -49,7 +55,11 @@ public:
 	uint32				FreeSize()	{ return static_cast<uint32>(_buffer.size()) - _usedSize; }
 
 private:
+#ifdef REFACTORING_SEND_BUFFER_CHUNK_V1
+	std::vector<BYTE>							_buffer;
+#else // REFACTORING_SEND_BUFFER_CHUNK_V1
 	std::array<BYTE, SEND_BUFFER_CHUNK_SIZE>	_buffer;
+#endif // REFACTORING_SEND_BUFFER_CHUNK_V1
 	bool										_open;
 	uint32										_usedSize;
 };

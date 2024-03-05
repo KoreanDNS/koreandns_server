@@ -34,15 +34,31 @@ SendBufferChunk::~SendBufferChunk()
 {
 }
 
+#ifdef REFACTORING_SEND_BUFFER_CHUNK_V1
+void SendBufferChunk::Reset(uint32 allocSize)
+{
+	_open		= false;
+	_usedSize	= 0;
+
+	if (allocSize < SEND_BUFFER_CHUNK_SIZE)
+		allocSize = SEND_BUFFER_CHUNK_SIZE;
+
+	_buffer.resize(allocSize);
+}
+#else // REFACTORING_SEND_BUFFER_CHUNK_V1
 void SendBufferChunk::Reset()
 {
 	_open		= false;
 	_usedSize	= 0;
 }
+#endif // REFACTORING_SEND_BUFFER_CHUNK_V1
 
 SendBufferRef SendBufferChunk::Open(uint32 allocSize)
 {
+#ifdef REFACTORING_SEND_BUFFER_CHUNK_V1
+#else // REFACTORING_SEND_BUFFER_CHUNK_V1
 	ASSERT_CRASH(allocSize <= SEND_BUFFER_CHUNK_SIZE);
+#endif // REFACTORING_SEND_BUFFER_CHUNK_V1
 	ASSERT_CRASH(false == _open);
 
 	if (FreeSize() < allocSize)
@@ -68,7 +84,11 @@ SendBufferRef SendBufferManager::Open(uint32 size)
 	if (nullptr == LSendBufferChunk)
 	{
 		LSendBufferChunk = Pop();
+#ifdef REFACTORING_SEND_BUFFER_CHUNK_V1
+		LSendBufferChunk->Reset(size);
+#else // REFACTORING_SEND_BUFFER_CHUNK_V1
 		LSendBufferChunk->Reset();
+#endif // REFACTORING_SEND_BUFFER_CHUNK_V1
 	}
 
 	ASSERT_CRASH(false == LSendBufferChunk->IsOpen());
@@ -77,7 +97,11 @@ SendBufferRef SendBufferManager::Open(uint32 size)
 	if (LSendBufferChunk->FreeSize() < size)
 	{
 		LSendBufferChunk = Pop();
+#ifdef REFACTORING_SEND_BUFFER_CHUNK_V1
+		LSendBufferChunk->Reset(size);
+#else // REFACTORING_SEND_BUFFER_CHUNK_V1
 		LSendBufferChunk->Reset();
+#endif // REFACTORING_SEND_BUFFER_CHUNK_V1
 	}
 
 	return LSendBufferChunk->Open(size);
@@ -102,5 +126,5 @@ void SendBufferManager::Push(SendBufferChunkRef buffer)
 
 void SendBufferManager::PushGlobal(SendBufferChunk* buffer)
 {
-	CORE_GLOBAL.GetSendBufferManager()->Push(SendBufferChunkRef(buffer, PushGlobal));
+	CORE_GLOBAL.GetSendBufferManager().Push(SendBufferChunkRef(buffer, PushGlobal));
 }

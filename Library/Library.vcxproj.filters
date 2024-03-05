@@ -27,9 +27,6 @@
     <ClCompile Include="Common\pch.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\CoreGlobal.cpp">
-      <Filter>Common</Filter>
-    </ClCompile>
     <ClCompile Include="Memory\StreamBuffer.cpp">
       <Filter>Memory</Filter>
     </ClCompile>
@@ -167,5 +164,8 @@
     <ClInclude Include="Network\SocketUtils.h">
       <Filter>Network</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ClassDiagram.cd" />
   </ItemGroup>
 </Project>

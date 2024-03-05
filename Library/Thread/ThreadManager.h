@@ -2,6 +2,7 @@
 
 #include <thread>
 #include <functional>
+#include <mutex>
 
 /*------------------
 	ThreadManager
@@ -13,10 +14,11 @@ public:
 	ThreadManager();
 	~ThreadManager();
 
-	void	Launch(std::function<void(void)> callback);
+	void	Launch(class Service* service, std::function<void(void)> callback);
+	HANDLE	Launch(std::function<void(void)> callback);
 	void	Join();
 
-	static void InitTLS();
+	static void InitializeTLS();
 	static void DestroyTLS();
 
 	static void DoGlobalQueueWork();
