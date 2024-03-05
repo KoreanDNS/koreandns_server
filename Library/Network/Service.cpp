@@ -15,7 +15,7 @@ Service::Service(ServiceType type, NetworkAddress address, IocpCoreRef core, Ses
 		_sessionCount(0),
 		_maxSessionCount(maxSessionCount)
 {
-	UNREFERENCED_PARAMETER(CORE_GLOBAL);
+	UNREFERENCED_PARAMETER(CORE_GLOBAL); // 지우면 안됨, SocketUtils::Initialize() 초기화 사용
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	_threadHandler.exitRequest = false;
 #endif // BUGFIX_SERVICE_TERMINATION_HANDLING

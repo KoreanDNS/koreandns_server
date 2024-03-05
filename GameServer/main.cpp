@@ -53,13 +53,22 @@ int main(void)
 	for (int32 i = 0; i < 5; i++)
 	{
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
-		CORE_GLOBAL.GetThreadManager().Launch(service.get(), [&service]()->void
+		HANDLE handle = CORE_GLOBAL.GetThreadManager().Launch([&service]()->void
 #else // BUGFIX_SERVICE_TERMINATION_HANDLING
 		CORE_GLOBAL.GetThreadManager().Launch([&service]()->void
 #endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 		{
 			DoWorkerJob(service);
 		});
+
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
+		service->SetThreadHandle(handle);
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
+	}
+
+	while (true)
+	{
+		DoWorkerJob(service);
 	}
 
 	//Protocol::S_Login pkt;

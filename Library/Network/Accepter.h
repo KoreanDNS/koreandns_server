@@ -43,7 +43,7 @@ protected:
 	SOCKET							_socket;
 	std::vector<AcceptEvent*>		_acceptEvents;
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
-	ServerServiceRef&				_service;
+	std::weak_ptr<ServerService>	_service;
 #else // BUGFIX_SERVICE_TERMINATION_HANDLING
 	ServerServiceRef				_service;
 #endif // BUGFIX_SERVICE_TERMINATION_HANDLING

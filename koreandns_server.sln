@@ -21,6 +21,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{38661465
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Job Defines", "Job Defines", "{651A5946-7B5B-4C16-A660-0834CE0472AD}"
 	ProjectSection(SolutionItems) = preProject
+		Common\JobDefine\JOB_DEFINE_COMPLETED.h = Common\JobDefine\JOB_DEFINE_COMPLETED.h
 		Common\JobDefine\PRIVATE_JOB_DEF.h = Common\JobDefine\PRIVATE_JOB_DEF.h
 	EndProjectSection
 EndProject

@@ -20,13 +20,10 @@ ThreadManager::~ThreadManager()
 }
 
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
-void ThreadManager::Launch(Service* service, std::function<void(void)> callback)
-{
-	service->SetThreadHandle(Launch(callback));
-}
-#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
-
 HANDLE ThreadManager::Launch(std::function<void(void)> callback)
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
+void ThreadManager::Launch(std::function<void(void)> callback)
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 {
 	std::lock_guard scoped(_lock);
 
@@ -37,7 +34,9 @@ HANDLE ThreadManager::Launch(std::function<void(void)> callback)
 		DestroyTLS();
 	}));
 
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	return _threads.back().native_handle();
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 }
 
 void ThreadManager::Join()

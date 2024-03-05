@@ -34,18 +34,18 @@ bool Accepter::StartAccept(ServerServiceRef service)
 #endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 {
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
+	ServerServiceRef service = _service.lock();
 #else // BUGFIX_SERVICE_TERMINATION_HANDLING
 	_service = service;
 #endif // BUGFIX_SERVICE_TERMINATION_HANDLING;
-
-	if (nullptr == _service)
+	if (nullptr == service)
 		return false;
 
 	_socket = SocketUtils::CreateSocket();
 	if (INVALID_SOCKET == _socket)
 		return false;
 
-	if (false == _service->GetIocpCore()->Register(shared_from_this()))
+	if (false == service->GetIocpCore()->Register(shared_from_this()))
 		return false;
 
 	if (false == SocketUtils::SetReuseAddress(_socket, true))
@@ -54,13 +54,13 @@ bool Accepter::StartAccept(ServerServiceRef service)
 	if (false == SocketUtils::SetLinger(_socket, 0, 0))
 		return false;
 
-	if (false == SocketUtils::Bind(_socket, _service->GetNetworkAddress()))
+	if (false == SocketUtils::Bind(_socket, service->GetNetworkAddress()))
 		return false;
 
 	if (false == SocketUtils::Listen(_socket))
 		return false;
 
-	int32 acceptCount = _service->GetMaxSessionCount();
+	int32 acceptCount = service->GetMaxSessionCount();
 	for (int32 i = 0; i < acceptCount; i++)
 	{
 		AcceptEvent* acceptEvent	= ObjectPool<AcceptEvent>::Allocate();
@@ -83,7 +83,15 @@ void Accepter::Dispatch(IocpEvent* iocpEvent, int32 numOfBytes)
 
 void Accepter::RegisterAccept(AcceptEvent* acceptEvent)
 {
+#ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
+	ServerServiceRef service = _service.lock();
+	if (nullptr == service)
+		return;
+
+	SessionRef session = service->CreateSession(); // Register IOCP
+#else // BUGFIX_SERVICE_TERMINATION_HANDLING
 	SessionRef session = _service->CreateSession(); // Register IOCP
+#endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 
 	acceptEvent->Initialize();
 	acceptEvent->_session = session;
