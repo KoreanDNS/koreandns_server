@@ -17,14 +17,14 @@ uint32 ObjectTypeId::GetTypeId(uint8 typeId1, uint8 typeId2, uint8 typeId3, uint
 
 ///////////////////////////////////////////
 // Object
-Object::Object()
+Object::Object(Protocol::ObjectInfo* objectInfo)
 {
 	_objectInfo = new Protocol::ObjectInfo();
 	_posInfo	= new Protocol::PosInfo();
 	_objectInfo->set_allocated_pos_info(_posInfo);
 
 	int64 newId = _s_idGenerator.fetch_add(1);
-	_objectInfo->set_object_id(newId);
+	_objectInfo->set_object_id(objectInfo->object_id() + newId);
 }
 
 Object::~Object()
@@ -33,4 +33,4 @@ Object::~Object()
 	delete _objectInfo;
 }
 
-std::atomic<int64> Object::_s_idGenerator = 0;
+std::atomic<int64> Object::_s_idGenerator = 1;

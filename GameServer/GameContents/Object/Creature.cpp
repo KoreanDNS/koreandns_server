@@ -1,7 +1,8 @@
 #include "pch.h"
 #include "Creature.h"
 
-Creature::Creature()
+Creature::Creature(Protocol::ObjectInfo* objectInfo)
+	: Object(objectInfo)
 {
 }
 

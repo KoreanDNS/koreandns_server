@@ -14,7 +14,6 @@ Session::Session()
 
 Session::~Session()
 {
-	std::cout << "~Session" << std::endl;
 	SocketUtils::Close(_socket);
 }
 
@@ -29,7 +28,7 @@ void Session::Disconnect(const char* cause)
 	if (false == _connected.exchange(false))
 		return;
 
-	std::cout << "Disconnect : " << cause << std::endl;
+	ReportLog::Register(ReportLogType::CONSOLE_INFO, "Disconnect : {}", cause);
 
 #pragma TODO("여기 있으면 버그를 유발하는데 왜 그런지 확인을 해보자.")
 	//OnDisconnected();
@@ -189,7 +188,7 @@ void Session::RegisterSend()
 
 void Session::ProcessConnect()
 {
-	_connectEvent._owner = nullptr; // RELEASE_REF
+	_connectEvent._owner = nullptr; // RELEASE_REF, 클라에서만 사용
 
 	_connected.store(true);
 
@@ -217,6 +216,7 @@ void Session::ProcessRecv(int32 numOfBytes)
 
 	if (0 == numOfBytes)
 	{
+		// 상대방이 연결을 끊어버리면 들어옴
 		Disconnect("Recv 0");
 		return;
 	}
@@ -269,7 +269,7 @@ void Session::HandleError(int32 errorCode)
 		Disconnect("HandleError");
 		break;
 	default:
-		std::cout << "Handle Error : " << errorCode << std::endl;
+		ReportLog::Register(ReportLogType::CONSOLE_INFO, "Handle Error : {}", errorCode);
 		break;
 	}
 }

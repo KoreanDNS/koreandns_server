@@ -36,7 +36,7 @@ private:
 class Object : public std::enable_shared_from_this<Object>
 {
 public:
-	Object();
+	Object(Protocol::ObjectInfo* objectInfo);
 	virtual ~Object();
 
 	Protocol::ObjectInfo*	GetObjectInfo()						{ return _objectInfo; }

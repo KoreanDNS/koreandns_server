@@ -4,7 +4,7 @@
 class Creature : public Object
 {
 public:
-	Creature();
+	Creature(Protocol::ObjectInfo* objectInfo);
 	virtual ~Creature();
 };
 

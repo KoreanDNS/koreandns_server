@@ -118,7 +118,7 @@ void Accepter::RegisterAccept(AcceptEvent* acceptEvent)
 
 void Accepter::ProcessAccept(AcceptEvent* acceptEvent)
 {
-	SessionRef session = acceptEvent->_session;
+	SessionRef& session = acceptEvent->_session;
 
 	if (false == SocketUtils::SetUpdateAcceptSocket(session->GetSocket(), _socket))
 	{

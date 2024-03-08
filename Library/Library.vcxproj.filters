@@ -22,6 +22,12 @@
     <Filter Include="Thread">
       <UniqueIdentifier>{fc9ac098-907b-4809-a8f0-fbb8fa66a031}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Utils\Concurrent">
+      <UniqueIdentifier>{38c055b8-ddc2-455c-aa98-ad12184f6722}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utils\Output">
+      <UniqueIdentifier>{f83a3560-3b24-4828-b369-1ab0ad5afa88}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Common\pch.cpp">
@@ -38,9 +44,6 @@
     </ClCompile>
     <ClCompile Include="Common\LibraryPch.cpp">
       <Filter>Common</Filter>
-    </ClCompile>
-    <ClCompile Include="Utils\LockQueue.cpp">
-      <Filter>Utils</Filter>
     </ClCompile>
     <ClCompile Include="Job\GlobalQueue.cpp">
       <Filter>Job</Filter>
@@ -84,6 +87,12 @@
     <ClCompile Include="Network\SocketUtils.cpp">
       <Filter>Network</Filter>
     </ClCompile>
+    <ClCompile Include="Utils\Concurrent\LockQueue.cpp">
+      <Filter>Utils\Concurrent</Filter>
+    </ClCompile>
+    <ClCompile Include="Utils\Output\ReportLog.cpp">
+      <Filter>Utils\Output</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\Macro.h">
@@ -118,9 +127,6 @@
     </ClInclude>
     <ClInclude Include="Common\LibraryPch.h">
       <Filter>Common</Filter>
-    </ClInclude>
-    <ClInclude Include="Utils\LockQueue.h">
-      <Filter>Utils</Filter>
     </ClInclude>
     <ClInclude Include="Job\GlobalQueue.h">
       <Filter>Job</Filter>
@@ -163,6 +169,12 @@
     </ClInclude>
     <ClInclude Include="Network\SocketUtils.h">
       <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\Concurrent\LockQueue.h">
+      <Filter>Utils\Concurrent</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\Output\ReportLog.h">
+      <Filter>Utils\Output</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

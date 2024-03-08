@@ -55,7 +55,7 @@ bool Handle_C_EnterGame(PacketSessionRef& session, Protocol::C_EnterGame& packet
 
 	// 방에 입장
 	GRoom->DoAsync(&Room::HandleEnterObject, object);
-
+	//output::println("~Handle_C_EnterGame");
 	return true;
 }
 

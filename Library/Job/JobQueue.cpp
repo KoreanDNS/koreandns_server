@@ -45,7 +45,7 @@ void JobQueue::Execute()
 		}
 
 		uint64 now = ::GetTickCount64();
-		if (LEndTickCount <= now)
+		if (LEndTickCount < now)
 		{
 			LCurrentJobQueue = nullptr;
 			// 여유 있는 다른 쓰레드가 실행하도록 GlobalQueue에 넘긴다

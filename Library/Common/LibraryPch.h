@@ -18,25 +18,31 @@
 #include <ws2tcpip.h>
 #pragma comment(lib, "ws2_32.lib")
 
-#include "../Common/Types.h"
-#include "../Common/Macro.h"
-#include "../Common/CoreTLS.h"
-#include "../Common/CoreGlobal.h"
+#include "Common/Types.h"
+#include "Common/Macro.h"
+#include "Common/CoreTLS.h"
+#include "Common/CoreGlobal.h"
 
-#include "../Memory/ObjectPool.h"
-#include "../Memory/SendBuffer.h"
+#include "Memory/ObjectPool.h"
+#include "Memory/SendBuffer.h"
 
-#include "../Network/Service.h"
-#include "../Network/NetworkAddress.h"
-#include "../Network/Session.h"
+#include "Network/Service.h"
+#include "Network/NetworkAddress.h"
+#include "Network/Session.h"
 
-#include "../Job/JobTimer.h"
-#include "../Job/JobQueue.h"
-#include "../Utils/LockQueue.h"
-#include "../Job/GlobalQueue.h"
-#include "../Utils/Math/MathUtils.h"
+#include "Job/JobTimer.h"
+#include "Job/JobQueue.h"
+#include "Utils/Concurrent/LockQueue.h"
+#include "Job/GlobalQueue.h"
+#include "Utils/Math/MathUtils.h"
+#include "Utils/Output/ReportLog.h"
 
-#include "../Thread/ThreadManager.h"
+#include "spdlog/spdlog.h"
+#include "spdlog/sinks/base_sink.h"
+#include "spdlog/sinks/rotating_file_sink.h"
+#include "spdlog/sinks/daily_file_sink.h"
+
+#include "Thread/ThreadManager.h"
 
 #include <concurrent_queue.h>
 #include <concurrent_vector.h>

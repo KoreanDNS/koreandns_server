@@ -6,8 +6,6 @@ class ObjectFactory
 {
 	MAKE_SINGLETON(ObjectFactory)
 
-	using F = std::function<std::shared_ptr<class Object>()>;
-
 	enum ObservationType
 	{
 		OBSERVATION_TYPE_PLAYER,
@@ -18,35 +16,17 @@ class ObjectFactory
 		OBSERVATION_TYPE_NUM
 	};
 
+	using F = std::function<std::shared_ptr<class Object>(Protocol::ObjectInfo*)>;
+
 public:
-	void RegisterObject(uint32 key, F& createFunction)
-	{
-		ASSERT_CRASH(!_createMap.count(key))
-		_createMap[key] = createFunction;
-	}
-
-	std::shared_ptr<Object> Create(Protocol::ObjectInfo* objectInfo)
-	{
-		uint32 objectTypeId = static_cast<uint32>(objectInfo->object_id() >> 32);
-
-		ASSERT_CRASH(_createMap.count(objectTypeId))
-		if (0 == _createMap.count(objectTypeId))
-			return nullptr;
-
-#pragma TODO("카운터 확인은 나중에 수정하는걸로..")
-		_counter[objectTypeId].fetch_add(1);
-
-		return _createMap[objectTypeId]();
-	}
-
-	void Delete(uint64 objectId)
-	{
-		uint32 objectTypeId = static_cast<uint32>(objectId >> 32);
-		ASSERT_CRASH(_createMap.count(objectTypeId))
-		_counter[objectTypeId].fetch_add(-1);
-	}
+	void RegisterObject(uint32 key, F& createFunction);
+	std::shared_ptr<Object> Create(Protocol::ObjectInfo* objectInfo);
+	void Delete(uint64 objectId);
 
 private:
+	void TrackObjectCounter(uint32 objectTypeId);
+	void UntrackObjectCounter(uint32 objectTypeId);
+
 	void Constructor()	{}
 	void Destructor()	{}
 
@@ -60,14 +40,14 @@ private:
 class RegisterFactory
 {
 public:
-	RegisterFactory(uint32 type, std::function<std::shared_ptr<Object>()> func) { ObjectFactory::GetSingleton().RegisterObject(type, func); }
+	RegisterFactory(uint32 type, std::function<std::shared_ptr<Object>(Protocol::ObjectInfo*)> func) { ObjectFactory::GetSingleton().RegisterObject(type, func); }
 };
 
-#define REGISTER(ClassName)																		\
-	static std::shared_ptr<Object> Create() { return MakeSharedFromObjectPool<ClassName>(); }	\
+#define REGISTER(ClassName)																												\
+	static std::shared_ptr<Object> Create(Protocol::ObjectInfo* objectInfo) { return MakeSharedFromObjectPool<ClassName>(objectInfo); }	\
 	static RegisterFactory rf;
 
-#define REGISTER_IMPLEMENTATION(type, ClassName)												\
+#define REGISTER_IMPLEMENTATION(type, ClassName)																						\
 	RegisterFactory ClassName::rf(type, &ClassName::Create);
 
 #define OBJECT_FACTORY ObjectFactory::GetSingleton()

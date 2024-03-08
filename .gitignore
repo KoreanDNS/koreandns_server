@@ -23,3 +23,5 @@ Library/Protobuf/bin/Templates/PacketHandler.h
 protoc-25.2-win64/*
 *.aps
 Tools/PacketGenerator/__pycache__/ProtoParser.cpython-39.pyc
+*.bin
+.vs/koreandns_server/v17/DocumentLayout.json

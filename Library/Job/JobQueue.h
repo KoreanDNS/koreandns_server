@@ -1,6 +1,6 @@
 #pragma once
 #include "Job.h"
-#include "../Utils/LockQueue.h"
+#include "../Utils/Concurrent/LockQueue.h"
 #include "JobTimer.h"
 
 /*--------------

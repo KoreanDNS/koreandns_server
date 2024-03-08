@@ -27,3 +27,16 @@ public:
 private:
 	HANDLE	_iocpHandle;
 };
+
+/*-------------------------
+	MainThreadLoopIocpCore
+--------------------------*/
+#pragma TODO("CoreGlobal은 싱글톤이니.. 거기에 넣을지 고민은 해보자..")
+class MainThreadLoopIocpCore : public IocpCore
+{
+	MAKE_SINGLETON(MainThreadLoopIocpCore)
+
+private:
+	void Constructor() {}
+	void Destructor() {}
+};

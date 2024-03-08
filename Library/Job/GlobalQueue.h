@@ -1,5 +1,5 @@
 #pragma once
-#include "../Utils/LockQueue.h"
+#include "../Utils/Concurrent/LockQueue.h"
 
 /*----------------
 	GlobalQueue

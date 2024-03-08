@@ -8,7 +8,7 @@ class Player : public Creature
 public:
 	REGISTER(Player)
 
-	Player();
+	Player(Protocol::ObjectInfo* objectInfo);
 	virtual ~Player();
 
 	GameSessionRef			GetSession()						{ return _session.lock(); }

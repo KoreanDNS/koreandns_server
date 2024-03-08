@@ -39,8 +39,9 @@
     <ClCompile Include="Network\Session.cpp" />
     <ClCompile Include="Network\SocketUtils.cpp" />
     <ClCompile Include="Thread\ThreadManager.cpp" />
-    <ClCompile Include="Utils\LockQueue.cpp" />
+    <ClCompile Include="Utils\Concurrent\LockQueue.cpp" />
     <ClCompile Include="Utils\Math\MathUtils.cpp" />
+    <ClCompile Include="Utils\Output\ReportLog.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\LibraryPch.h" />
@@ -67,8 +68,9 @@
     <ClInclude Include="Network\Session.h" />
     <ClInclude Include="Network\SocketUtils.h" />
     <ClInclude Include="Thread\ThreadManager.h" />
-    <ClInclude Include="Utils\LockQueue.h" />
+    <ClInclude Include="Utils\Concurrent\LockQueue.h" />
     <ClInclude Include="Utils\Math\MathUtils.h" />
+    <ClInclude Include="Utils\Output\ReportLog.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ClassDiagram.cd" />
@@ -126,7 +128,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IncludePath>D:\koreandns_server\Library\Utils\spdlog-1.12.0\include;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)$(ProjectName);$(SolutionDir)$(ProjectName)\Utils\spdlog-1.12.0\include;$(IncludePath)</IncludePath>
     <OutDir>../../../BinOut64\</OutDir>
     <IntDir>$(OutDir)../Obj64/$(ProjectName)/$(Configuration)\</IntDir>
   </PropertyGroup>

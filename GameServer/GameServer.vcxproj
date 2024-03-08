@@ -135,7 +135,7 @@
     <LinkIncremental>false</LinkIncremental>
     <OutDir>../../BinOut64\</OutDir>
     <IntDir>$(OutDir)../Obj64/$(ProjectName)/$(Configuration)\</IntDir>
-    <IncludePath>$(SolutionDir)Library\Protobuf\include;$(SolutionDir)Library\;$(SolutionDir)GameServer\;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)Library\;$(SolutionDir)Library\Protobuf\include;$(SolutionDir)Library\Utils\spdlog-1.12.0\include;$(SolutionDir)GameServer\;$(IncludePath)</IncludePath>
     <LibraryPath>D:\koreandns_server\Library\Protobuf\lib;../../BinOut64;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">

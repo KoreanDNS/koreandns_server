@@ -9,7 +9,7 @@
 
 IocpCore::IocpCore()
 {
-	_iocpHandle = ::CreateIoCompletionPort(INVALID_HANDLE_VALUE, 0, 0, 0);
+	_iocpHandle = ::CreateIoCompletionPort(INVALID_HANDLE_VALUE, nullptr, 0, 0);
 	ASSERT_CRASH(INVALID_HANDLE_VALUE != _iocpHandle);
 }
 
@@ -29,25 +29,21 @@ bool IocpCore::Dispatch(uint32 timeoutMilliseconds)
 	ULONG_PTR	key			= 0;
 	IocpEvent*	iocpEvent	= nullptr;
 
-	if (::GetQueuedCompletionStatus(_iocpHandle, OUT &numOfBytes, OUT &key, OUT reinterpret_cast<LPOVERLAPPED*>(&iocpEvent), timeoutMilliseconds))
+	if (FALSE == ::GetQueuedCompletionStatus(_iocpHandle, OUT &numOfBytes, OUT &key, OUT reinterpret_cast<LPOVERLAPPED*>(&iocpEvent), timeoutMilliseconds))
 	{
-		IocpObjectRef iocpObject = iocpEvent->_owner;
-		iocpObject->Dispatch(iocpEvent, numOfBytes);
-	}
-	else
-	{
-		int32 errCode = ::WSAGetLastError();
-		switch (errCode)
+		int32 errorCode = ::WSAGetLastError();
+		if (errorCode == WAIT_TIMEOUT)
+			return true;
+
+		if (nullptr == iocpEvent && 0 == numOfBytes && 0 == key)
 		{
-		case WAIT_TIMEOUT:
+			ReportLog::Register(ReportLogType::CONSOLE_CRITICAL, "nullptr == iocpEvent && 0 == numOfBytes && 0 == key / errorCode[{}]", errorCode);
 			return false;
-		default:
-			// TODO : 로그 찍기
-			IocpObjectRef iocpObject = iocpEvent->_owner;
-			iocpObject->Dispatch(iocpEvent, numOfBytes);
-			break;
 		}
 	}
+
+	IocpObjectRef iocpObject = iocpEvent->_owner;
+	iocpObject->Dispatch(iocpEvent, numOfBytes);
 
 	return true;
 }

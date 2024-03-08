@@ -1,14 +1,16 @@
 #pragma once
 
+#include "GameContents/Room.h"
 #include "Network/Session.h"
+#include "GameContents/Object/Player.h"
 
 class GameSession : public PacketSession
 {
 public:
 	~GameSession()
 	{
-		PlayerRef p = _player.load();
-		std::cout << "~GameSession" << std::endl;
+		ObjectRef ref = _player.load();
+		GRoom->DoAsync(&Room::HandleLeaveObject, ref);
 	}
 
 	virtual void	OnConnected()							override;

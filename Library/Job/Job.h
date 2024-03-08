@@ -10,7 +10,7 @@ using CallbackType = std::function<void()>;
 class Job
 {
 #ifdef REFACTORING_JOB_V1
-	friend ObjectPool<Job>;
+	friend ObjectPool<Job>; // 메모리풀을 통해서만 Job을 사용
 #endif // REFACTORING_JOB_V1
 
 #ifdef REFACTORING_JOB_V1
