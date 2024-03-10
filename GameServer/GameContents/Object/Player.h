@@ -2,7 +2,6 @@
 #include "Common/Factory.h"
 #include "GameContents/Room.h"
 #include "GameContents/Object/Creature.h"
-
 class Player : public Creature
 {
 public:
@@ -17,4 +16,3 @@ public:
 private:
 	std::weak_ptr<GameSession> _session;
 };
-

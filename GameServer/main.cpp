@@ -37,6 +37,10 @@ void DoWorkerJob(ServerServiceRef& service)
 	}
 }
 
+#ifdef ADD_EXECUTION_TIMER
+ExecutionTimer GExecutionTimer;
+#endif ADD_EXECUTION_TIMER
+
 int main(void)
 {
 	ServerPacketHandler::Initialize();
@@ -67,10 +71,16 @@ int main(void)
 
 	while (true)
 	{
+#ifdef ADD_EXECUTION_TIMER
+		GExecutionTimer.Start();
+#endif // ADD_EXECUTION_TIMER
 #ifdef ADD_LOGGING_SYSTEM_V1
 		if (false == MainThreadLoopIocpCore::GetSingleton().Dispatch(10))
 			break;
 #endif // ADD_LOGGING_SYSTEM_V1
+#ifdef ADD_EXECUTION_TIMER
+		GExecutionTimer.Stop();
+#endif // ADD_EXECUTION_TIMER
 	}
 
 	return 0;

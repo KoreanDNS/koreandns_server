@@ -17,6 +17,8 @@ enum class ReportLogType : uint8
 	FILE_DEBUG,
 };
 
+///////////////////////////////////////
+// ReportLog
 class ReportLog : public IocpObject
 {
 	friend ObjectPool<ReportLog>; // 오브젝트 풀을 통해서만 할당을 허용하겠음

@@ -1,4 +1,5 @@
 #pragma once
+#include "GameContents/Object/Object.h"
 
 ////////////////////////////////////////////////////
 // ObjectFactory
@@ -8,9 +9,9 @@ class ObjectFactory
 
 	enum ObservationType
 	{
-		OBSERVATION_TYPE_PLAYER,
 		OBSERVATION_TYPE_MONSTER,
 		OBSERVATION_TYPE_NPC,
+		OBSERVATION_TYPE_PLAYER,
 		OBSERVATION_TYPE_ITEM,
 
 		OBSERVATION_TYPE_NUM
@@ -21,11 +22,10 @@ class ObjectFactory
 public:
 	void RegisterObject(uint32 key, F& createFunction);
 	std::shared_ptr<Object> Create(Protocol::ObjectInfo* objectInfo);
-	void Delete(uint64 objectId);
+	void UntrackObjectCounter(uint32 objectTypeId);
 
 private:
-	void TrackObjectCounter(uint32 objectTypeId);
-	void UntrackObjectCounter(uint32 objectTypeId);
+	void TrackObjectCounter(TypeId id);
 
 	void Constructor()	{}
 	void Destructor()	{}

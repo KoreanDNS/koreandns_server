@@ -1,12 +1,10 @@
 ﻿#include "pch.h"
-
 #include "IocpCore.h"
 #include "IocpEvent.h"
 
 /*--------------
 	IocpCore
 ---------------*/
-
 IocpCore::IocpCore()
 {
 	_iocpHandle = ::CreateIoCompletionPort(INVALID_HANDLE_VALUE, nullptr, 0, 0);
@@ -37,7 +35,9 @@ bool IocpCore::Dispatch(uint32 timeoutMilliseconds)
 
 		if (nullptr == iocpEvent && 0 == numOfBytes && 0 == key)
 		{
+#ifdef ADD_LOGGING_SYSTEM_V1
 			ReportLog::Register(ReportLogType::CONSOLE_CRITICAL, "nullptr == iocpEvent && 0 == numOfBytes && 0 == key / errorCode[{}]", errorCode);
+#endif // ADD_LOGGING_SYSTEM_V1
 			return false;
 		}
 	}

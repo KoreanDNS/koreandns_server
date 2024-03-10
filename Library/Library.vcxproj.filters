@@ -28,6 +28,9 @@
     <Filter Include="Utils\Output">
       <UniqueIdentifier>{f83a3560-3b24-4828-b369-1ab0ad5afa88}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Utils\Profiler">
+      <UniqueIdentifier>{181d8fd1-7f32-4f41-9c01-400c9efb7d7a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Common\pch.cpp">
@@ -93,6 +96,10 @@
     <ClCompile Include="Utils\Output\ReportLog.cpp">
       <Filter>Utils\Output</Filter>
     </ClCompile>
+    <ClCompile Include="Utils\Profiler\ExecutionTimer.cpp">
+      <Filter>Utils\Profiler</Filter>
+    </ClCompile>
+    <ClCompile Include="PerformanceMonitoring.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\Macro.h">
@@ -176,6 +183,10 @@
     <ClInclude Include="Utils\Output\ReportLog.h">
       <Filter>Utils\Output</Filter>
     </ClInclude>
+    <ClInclude Include="Utils\Profiler\ExecutionTimer.h">
+      <Filter>Utils\Profiler</Filter>
+    </ClInclude>
+    <ClInclude Include="PerformanceMonitoring.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ClassDiagram.cd" />

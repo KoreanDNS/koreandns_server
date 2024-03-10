@@ -10,7 +10,9 @@ public:
 	DummySession() = default;
 	~DummySession()
 	{
+#ifdef ADD_LOGGING_SYSTEM_V1
 		ReportLog::Register(ReportLogType::CONSOLE_INFO, "~ServerSession");
+#endif // ADD_LOGGING_SYSTEM_V1
 	}
 
 	virtual void OnConnected() override

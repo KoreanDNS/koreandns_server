@@ -137,7 +137,11 @@ void Room::HandleMove(Protocol::C_Move packet)
 
 void Room::UpdateTick()
 {
+#ifdef ADD_EXECUTION_TIMER
+	DOTIMER(100, Room::UpdateTick);
+#else // ADD_EXECUTION_TIMER
 	DoTimer(100, &Room::UpdateTick);
+#endif // ADD_EXECUTION_TIMER
 }
 
 bool Room::AddObject(ObjectRef object)

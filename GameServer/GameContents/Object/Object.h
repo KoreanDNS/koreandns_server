@@ -1,26 +1,36 @@
 #pragma once
 
 ///////////////////////////////////////////
-// ObjectTypeId
-class ObjectTypeId
+// TypeId
+class TypeId
 {
-	MAKE_SINGLETON(ObjectTypeId)
+public:
+	TypeId()																																			{}
+	TypeId(uint32 typeId) : _typeId(typeId)																												{}
+	TypeId(uint8 typeId1, uint8 typeId2, uint8 typeId3, uint8 typeId4) : _typeId1(typeId1), _typeId2(typeId2),  _typeId3(typeId3), _typeId4(typeId4)	{}
+
+	bool IsEnv()						{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_ENV; }
+	bool IsCreature()					{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_CREATURE; }
+	bool IsItem()						{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_ITEM; }
+	bool IsSkill()						{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_SKILL; }
+	bool IsProjectile()					{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_PROJECTILE; }
+
+	bool IsPlayer()						{ return IsCreature() && _typeId2 == Protocol::CreatureType::CREATURE_TYPE_PLAYER; }
+	bool IsMonster()					{ return IsCreature() && _typeId2 == Protocol::CreatureType::CREATURE_TYPE_MONSTER; }
+	bool IsNPC()						{ return IsCreature() && _typeId2 == Protocol::CreatureType::CREATURE_TYPE_NPC; }
+
+	void	SetTypeId(uint64 objectId)	{ _typeId = static_cast<uint32>(objectId >> 32); }
+	TypeId	GetTypeId()					{ return *this; }
+
+	//uint32 GetTypeId(uint8 typeId1, uint8 typeId2, uint8 typeId3, uint8 typeId4);
+	//uint32 GetTypeId(uint64 objectId)	{ return static_cast<uint32>(objectId >> 32); }
+	//uint32 GetPlayerTypeId()			{ return }
+	//uint32 GetMonsterTypeId()			{ return GetTypeId(Protocol::ObjectType::OBJECT_TYPE_CREATURE, Protocol::CreatureType::CREATURE_TYPE_MONSTER, 0, 0); }
 
 public:
-	uint32 GetTypeId(uint8 typeId1, uint8 typeId2, uint8 typeId3, uint8 typeId4);
-	uint32 GetPlayerTypeId()		{ return GetTypeId(Protocol::ObjectType::OBJECT_TYPE_CREATURE, Protocol::CreatureType::CREATURE_TYPE_PLAYER, 0, 0); }
-	uint32 IsPlayerType(uint32 id)	{ return id == GetPlayerTypeId(); }
-	uint32 GetMonsterTypeId()		{ return GetTypeId(Protocol::ObjectType::OBJECT_TYPE_CREATURE, Protocol::CreatureType::CREATURE_TYPE_MONSTER, 0, 0); }
-	uint32 IsMonsterType(uint32 id)	{ return id == GetPlayerTypeId(); }
-
-private:
-	void Constructor()	{}
-	void Destructor()	{}
-
-private:
 	union
 	{
-		uint32 typeId;
+		uint32 _typeId;
 		struct
 		{
 			uint32 _typeId1 : 8;
@@ -45,11 +55,11 @@ public:
 
 	void					SetRoom(std::weak_ptr<Room> room)	{ _room.store(room); }
 
-	bool					IsPlayer()							{ return ObjectTypeId::GetSingleton().IsPlayerType(_objectInfo->object_id() >> 32); }
+	bool					IsPlayer()							{ return _typeId.IsPlayer(); }
 
 protected:
 	static std::atomic<int64>			_s_idGenerator;
-
+	TypeId								_typeId;
 	Protocol::ObjectInfo*				_objectInfo;
 	Protocol::PosInfo*					_posInfo;
 	std::atomic<std::weak_ptr<Room>>	_room;

@@ -28,7 +28,9 @@ void Session::Disconnect(const char* cause)
 	if (false == _connected.exchange(false))
 		return;
 
+#ifdef ADD_LOGGING_SYSTEM_V1
 	ReportLog::Register(ReportLogType::CONSOLE_INFO, "Disconnect : {}", cause);
+#endif // ADD_LOGGING_SYSTEM_V1
 
 #pragma TODO("여기 있으면 버그를 유발하는데 왜 그런지 확인을 해보자.")
 	//OnDisconnected();
@@ -269,7 +271,9 @@ void Session::HandleError(int32 errorCode)
 		Disconnect("HandleError");
 		break;
 	default:
+#ifdef ADD_LOGGING_SYSTEM_V1
 		ReportLog::Register(ReportLogType::CONSOLE_INFO, "Handle Error : {}", errorCode);
+#endif // ADD_LOGGING_SYSTEM_V1
 		break;
 	}
 }

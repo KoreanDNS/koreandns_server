@@ -28,6 +28,7 @@ private:
 	HANDLE	_iocpHandle;
 };
 
+#ifdef ADD_LOGGING_SYSTEM_V1
 /*-------------------------
 	MainThreadLoopIocpCore
 --------------------------*/
@@ -40,3 +41,4 @@ private:
 	void Constructor() {}
 	void Destructor() {}
 };
+#endif // ADD_LOGGING_SYSTEM_V1

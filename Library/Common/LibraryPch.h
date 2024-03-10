@@ -30,17 +30,22 @@
 #include "Network/NetworkAddress.h"
 #include "Network/Session.h"
 
+#ifdef ADD_EXECUTION_TIMER
+#include "Utils/Profiler/ExecutionTimer.h"
+#endif // ADD_EXECUTION_TIMER
 #include "Job/JobTimer.h"
 #include "Job/JobQueue.h"
 #include "Utils/Concurrent/LockQueue.h"
 #include "Job/GlobalQueue.h"
 #include "Utils/Math/MathUtils.h"
+#ifdef ADD_LOGGING_SYSTEM_V1
 #include "Utils/Output/ReportLog.h"
 
 #include "spdlog/spdlog.h"
 #include "spdlog/sinks/base_sink.h"
 #include "spdlog/sinks/rotating_file_sink.h"
 #include "spdlog/sinks/daily_file_sink.h"
+#endif // ADD_LOGGING_SYSTEM_V1
 
 #include "Thread/ThreadManager.h"
 

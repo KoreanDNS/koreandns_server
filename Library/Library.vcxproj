@@ -38,10 +38,12 @@
     <ClCompile Include="Network\Service.cpp" />
     <ClCompile Include="Network\Session.cpp" />
     <ClCompile Include="Network\SocketUtils.cpp" />
+    <ClCompile Include="PerformanceMonitoring.cpp" />
     <ClCompile Include="Thread\ThreadManager.cpp" />
     <ClCompile Include="Utils\Concurrent\LockQueue.cpp" />
     <ClCompile Include="Utils\Math\MathUtils.cpp" />
     <ClCompile Include="Utils\Output\ReportLog.cpp" />
+    <ClCompile Include="Utils\Profiler\ExecutionTimer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\LibraryPch.h" />
@@ -67,10 +69,12 @@
     <ClInclude Include="Network\Service.h" />
     <ClInclude Include="Network\Session.h" />
     <ClInclude Include="Network\SocketUtils.h" />
+    <ClInclude Include="PerformanceMonitoring.h" />
     <ClInclude Include="Thread\ThreadManager.h" />
     <ClInclude Include="Utils\Concurrent\LockQueue.h" />
     <ClInclude Include="Utils\Math\MathUtils.h" />
     <ClInclude Include="Utils\Output\ReportLog.h" />
+    <ClInclude Include="Utils\Profiler\ExecutionTimer.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ClassDiagram.cd" />

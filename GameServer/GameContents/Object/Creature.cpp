@@ -8,5 +8,4 @@ Creature::Creature(Protocol::ObjectInfo* objectInfo)
 
 Creature::~Creature()
 {
-
 }

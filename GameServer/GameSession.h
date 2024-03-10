@@ -10,7 +10,11 @@ public:
 	~GameSession()
 	{
 		ObjectRef ref = _player.load();
+#ifdef ADD_EXECUTION_TIMER
+		GRoom->DOASYNC(Room::HandleLeaveObject, ref);
+#else // ADD_EXECUTION_TIMER
 		GRoom->DoAsync(&Room::HandleLeaveObject, ref);
+#endif // ADD_EXECUTION_TIMER
 	}
 
 	virtual void	OnConnected()							override;

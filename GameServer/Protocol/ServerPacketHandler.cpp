@@ -54,8 +54,12 @@ bool Handle_C_EnterGame(PacketSessionRef& session, Protocol::C_EnterGame& packet
 	ObjectRef object = ObjectUtils::CreatePlayer(static_pointer_cast<GameSession>(session));
 
 	// 방에 입장
+#ifdef ADD_EXECUTION_TIMER
+	GRoom->DOASYNC(Room::HandleEnterObject, object);
+#else // ADD_EXECUTION_TIMER
 	GRoom->DoAsync(&Room::HandleEnterObject, object);
-	//output::println("~Handle_C_EnterGame");
+#endif // ADD_EXECUTION_TIMER
+
 	return true;
 }
 
@@ -72,7 +76,11 @@ bool Handle_C_LeaveGame(PacketSessionRef& session, Protocol::C_LeaveGame& packet
 	if (nullptr == room)
 		return false;
 
+#ifdef ADD_EXECUTION_TIMER
+	GRoom->DOASYNC(Room::HandleLeaveObject, player);
+#else // ADD_EXECUTION_TIMER
 	GRoom->DoAsync(&Room::HandleLeaveObject, player);
+#endif // ADD_EXECUTION_TIMER
 
 	return true;
 }
@@ -88,7 +96,11 @@ bool Handle_C_Move(PacketSessionRef& session, Protocol::C_Move& packet)
 	if (nullptr == room)
 		return false;
 
+#ifdef ADD_EXECUTION_TIMER
+	GRoom->DOASYNC(Room::HandleMove, packet);
+#else // ADD_EXECUTION_TIMER
 	GRoom->DoAsync(&Room::HandleMove, packet);
+#endif // ADD_EXECUTION_TIMER
 
 	return true;
 }

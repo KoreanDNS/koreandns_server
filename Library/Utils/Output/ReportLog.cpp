@@ -3,6 +3,8 @@
 #include "ReportLog.h"
 #include <spdlog/spdlog.h>
 
+///////////////////////////////////////
+// ReportLog
 void ReportLog::Create(ReportLogType type, std::string&& message)
 {
 	_type				= type;

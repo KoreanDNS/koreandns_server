@@ -9,7 +9,9 @@ Player::Player(Protocol::ObjectInfo* objectInfo)
 Player::~Player()
 {
 	uint32 id = static_cast<uint32>(_objectInfo->object_id());
+#ifdef ADD_LOGGING_SYSTEM_V1
 	ReportLog::Register(ReportLogType::CONSOLE_INFO, "플레이어 소멸 {}", id);
+#endif // ADD_LOGGING_SYSTEM_V1
 }
 
 REGISTER_IMPLEMENTATION(ObjectTypeId::GetSingleton().GetPlayerTypeId() , Player)

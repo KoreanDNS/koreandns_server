@@ -9,32 +9,35 @@ void ObjectFactory::RegisterObject(uint32 key, F& createFunction)
 
 std::shared_ptr<Object> ObjectFactory::Create(Protocol::ObjectInfo* objectInfo)
 {
-	uint32 objectTypeId = static_cast<uint32>(objectInfo->object_id() >> 32);
+	TypeId id = TypeId(objectInfo->object_id());
 
-	ASSERT_CRASH(_createMap.count(objectTypeId))
-	if (0 == _createMap.count(objectTypeId))
+	ASSERT_CRASH(_createMap.count(id._typeId))
+	if (0 == _createMap.count(id._typeId))
 		return nullptr;
 
-	TrackObjectCounter(objectTypeId);
+	TrackObjectCounter(id);
 
-	return _createMap[objectTypeId](objectInfo);
+	return _createMap[id._typeId](objectInfo);
 }
 
-void ObjectFactory::Delete(uint64 objectId)
+void ObjectFactory::TrackObjectCounter(TypeId id)
 {
-	uint32 objectTypeId = static_cast<uint32>(objectId >> 32);
-	ASSERT_CRASH(_createMap.count(objectTypeId))
-	_counter[objectTypeId].fetch_add(-1);
-}
-
-void ObjectFactory::TrackObjectCounter(uint32 objectTypeId)
-{
-	#pragma TODO("카운터 확인은 나중에 수정하는걸로..")
-	_counter[objectTypeId].fetch_add(1);
+	if (id.IsMonster())
+		_counter[OBSERVATION_TYPE_MONSTER].fetch_add(1);
+	else if (id.IsNPC())
+		_counter[OBSERVATION_TYPE_NPC].fetch_add(1);
+	else if (id.IsPlayer())
+		_counter[OBSERVATION_TYPE_PLAYER].fetch_add(1);
+	else if (id.IsItem())
+		_counter[OBSERVATION_TYPE_ITEM].fetch_add(1);
+	//ReportLog::Register(ReportLogType::CONSOLE_INFO, "TrackObjectCounter {}", count);
 }
 
 void ObjectFactory::UntrackObjectCounter(uint32 objectTypeId)
 {
-	#pragma TODO("카운터 확인은 나중에 수정하는걸로..")
-	_counter[objectTypeId].fetch_add(-1);
+	_counter[OBSERVATION_TYPE_PLAYER].fetch_add(-1);
+	_counter[OBSERVATION_TYPE_MONSTER].fetch_add(-1);
+	_counter[OBSERVATION_TYPE_NPC].fetch_add(-1);
+	_counter[OBSERVATION_TYPE_ITEM].fetch_add(-1);
+	//ReportLog::Register(ReportLogType::CONSOLE_INFO, "UntrackObjectCounter {}", count);
 }
