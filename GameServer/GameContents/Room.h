@@ -21,7 +21,7 @@ private:
 	void Broadcast(SendBufferRef sendBuffer, uint64 exceptId = 0);
 
 private:
-	std::unordered_map<uint64, ObjectRef>	_objects;
+	std::unordered_map<uint64/*objectId*/, ObjectRef>	_objects;
 };
 
 extern RoomRef GRoom;

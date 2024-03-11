@@ -1,43 +1,47 @@
 #include "pch.h"
 #include "Factory.h"
 
-void ObjectFactory::RegisterObject(uint32 key, F& createFunction)
+void \ObjectFactory::RegisterObject(TypeId type, F& createFunction)
 {
-	ASSERT_CRASH(!_createMap.count(key))
-	_createMap[key] = createFunction;
+	ASSERT_CRASH(!_createMap.count(type._typeId))
+	_createMap[type._typeId] = createFunction;
 }
 
 std::shared_ptr<Object> ObjectFactory::Create(Protocol::ObjectInfo* objectInfo)
 {
-	TypeId id = TypeId(objectInfo->object_id());
+	TypeId type = TypeId(objectInfo->object_id());
 
-	ASSERT_CRASH(_createMap.count(id._typeId))
-	if (0 == _createMap.count(id._typeId))
+	ASSERT_CRASH(_createMap.count(type._typeId))
+	if (0 == _createMap.count(type._typeId))
 		return nullptr;
 
-	TrackObjectCounter(id);
+	TrackObjectCounter(type);
 
-	return _createMap[id._typeId](objectInfo);
+	return _createMap[type._typeId](objectInfo);
 }
 
-void ObjectFactory::TrackObjectCounter(TypeId id)
+void ObjectFactory::TrackObjectCounter(TypeId type)
 {
-	if (id.IsMonster())
-		_counter[OBSERVATION_TYPE_MONSTER].fetch_add(1);
-	else if (id.IsNPC())
-		_counter[OBSERVATION_TYPE_NPC].fetch_add(1);
-	else if (id.IsPlayer())
+	if (type.IsPlayer())
 		_counter[OBSERVATION_TYPE_PLAYER].fetch_add(1);
-	else if (id.IsItem())
+	else if (type.IsMonster())
+		_counter[OBSERVATION_TYPE_MONSTER].fetch_add(1);
+	else if (type.IsNPC())
+		_counter[OBSERVATION_TYPE_NPC].fetch_add(1);
+	else if (type.IsItem())
 		_counter[OBSERVATION_TYPE_ITEM].fetch_add(1);
-	//ReportLog::Register(ReportLogType::CONSOLE_INFO, "TrackObjectCounter {}", count);
+	ReportLog::Register(ReportLogType::CONSOLE_INFO, "TrackObjectCounter {}", _counter[OBSERVATION_TYPE_PLAYER].load());
 }
 
-void ObjectFactory::UntrackObjectCounter(uint32 objectTypeId)
+void ObjectFactory::UntrackObjectCounter(TypeId type)
 {
-	_counter[OBSERVATION_TYPE_PLAYER].fetch_add(-1);
-	_counter[OBSERVATION_TYPE_MONSTER].fetch_add(-1);
-	_counter[OBSERVATION_TYPE_NPC].fetch_add(-1);
-	_counter[OBSERVATION_TYPE_ITEM].fetch_add(-1);
-	//ReportLog::Register(ReportLogType::CONSOLE_INFO, "UntrackObjectCounter {}", count);
+	if (type.IsPlayer())
+		_counter[OBSERVATION_TYPE_PLAYER].fetch_sub(1);
+	else if (type.IsMonster())
+		_counter[OBSERVATION_TYPE_MONSTER].fetch_sub(1);
+	else if (type.IsNPC())
+		_counter[OBSERVATION_TYPE_NPC].fetch_sub(1);
+	else if (type.IsItem())
+		_counter[OBSERVATION_TYPE_ITEM].fetch_sub(1);
+	ReportLog::Register(ReportLogType::CONSOLE_INFO, "UntrackObjectCounter {}", _counter[OBSERVATION_TYPE_PLAYER].load());
 }

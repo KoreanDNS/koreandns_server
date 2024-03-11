@@ -54,21 +54,21 @@ bool Room::HandleEnterObject(ObjectRef object)
 	}
 
 	// 기존 입장한 플레이어 목록을 신입 플레이어한테 전송해준다.
-	//if (object->IsPlayer())
-	//{
-	//	PlayerRef player = std::static_pointer_cast<Player>(object);
-	//	Protocol::S_Spawn spawnPacket;
+	if (object->IsPlayer())
+	{
+		PlayerRef player = std::static_pointer_cast<Player>(object);
+		Protocol::S_Spawn spawnPacket;
 
-	//	for (auto& item : _objects)
-	//	{
-	//		Protocol::ObjectInfo* objectInfo = spawnPacket.add_objects();
-	//		objectInfo->CopyFrom(*item.second->GetObjectInfo());
+		for (auto& item : _objects)
+		{
+			Protocol::ObjectInfo* objectInfo = spawnPacket.add_objects();
+			objectInfo->CopyFrom(*item.second->GetObjectInfo());
 
-	//		SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(spawnPacket);
-	//		if (GameSessionRef session = player->GetSession())
-	//			session->Send(sendBuffer);
-	//	}
-	//}
+			SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(spawnPacket);
+			if (GameSessionRef session = player->GetSession())
+				session->Send(sendBuffer);
+		}
+	}
 
 	return false;
 }
@@ -179,7 +179,6 @@ bool Room::RemoveObject(uint64 objectId)
 
 void Room::Broadcast(SendBufferRef sendBuffer, uint64 exceptId)
 {
-	// TODO : 만약 순회 도중에 플레이어가 나간다면 문제가 생길 수 있다. 이런 경우 다른 곳에 복사하여 복사본을 돌리는 게 좋다.
 	for (auto& item : _objects)
 	{
 		if (false == item.second->IsPlayer())

@@ -6,26 +6,21 @@ class TypeId
 {
 public:
 	TypeId()																																			{}
-	TypeId(uint32 typeId) : _typeId(typeId)																												{}
+	TypeId(uint32 typeId)	: _typeId(typeId)																											{}
+	TypeId(uint64 objectId) : _typeId(static_cast<uint32>(objectId >> 32))																				{}
 	TypeId(uint8 typeId1, uint8 typeId2, uint8 typeId3, uint8 typeId4) : _typeId1(typeId1), _typeId2(typeId2),  _typeId3(typeId3), _typeId4(typeId4)	{}
 
-	bool IsEnv()						{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_ENV; }
-	bool IsCreature()					{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_CREATURE; }
-	bool IsItem()						{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_ITEM; }
-	bool IsSkill()						{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_SKILL; }
-	bool IsProjectile()					{ return _typeId1 == Protocol::ObjectType::OBJECT_TYPE_PROJECTILE; }
+	bool IsEnv()						{ return _typeId1 == Protocol::OBJECT_TYPE_ENV; }
+	bool IsCreature()					{ return _typeId1 == Protocol::OBJECT_TYPE_CREATURE; }
+	bool IsItem()						{ return _typeId1 == Protocol::OBJECT_TYPE_ITEM; }
+	bool IsSkill()						{ return _typeId1 == Protocol::OBJECT_TYPE_SKILL; }
+	bool IsProjectile()					{ return _typeId1 == Protocol::OBJECT_TYPE_PROJECTILE; }
 
-	bool IsPlayer()						{ return IsCreature() && _typeId2 == Protocol::CreatureType::CREATURE_TYPE_PLAYER; }
-	bool IsMonster()					{ return IsCreature() && _typeId2 == Protocol::CreatureType::CREATURE_TYPE_MONSTER; }
-	bool IsNPC()						{ return IsCreature() && _typeId2 == Protocol::CreatureType::CREATURE_TYPE_NPC; }
+	bool IsPlayer()						{ return IsCreature() && _typeId2 == Protocol::CREATURE_TYPE_PLAYER; }
+	bool IsMonster()					{ return IsCreature() && _typeId2 == Protocol::CREATURE_TYPE_MONSTER; }
+	bool IsNPC()						{ return IsCreature() && _typeId2 == Protocol::CREATURE_TYPE_NPC; }
 
-	void	SetTypeId(uint64 objectId)	{ _typeId = static_cast<uint32>(objectId >> 32); }
 	TypeId	GetTypeId()					{ return *this; }
-
-	//uint32 GetTypeId(uint8 typeId1, uint8 typeId2, uint8 typeId3, uint8 typeId4);
-	//uint32 GetTypeId(uint64 objectId)	{ return static_cast<uint32>(objectId >> 32); }
-	//uint32 GetPlayerTypeId()			{ return }
-	//uint32 GetMonsterTypeId()			{ return GetTypeId(Protocol::ObjectType::OBJECT_TYPE_CREATURE, Protocol::CreatureType::CREATURE_TYPE_MONSTER, 0, 0); }
 
 public:
 	union
