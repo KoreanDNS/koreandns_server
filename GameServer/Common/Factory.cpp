@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Factory.h"
 
-void \ObjectFactory::RegisterObject(TypeId type, F& createFunction)
+void ObjectFactory::RegisterObject(TypeId type, F& createFunction)
 {
 	ASSERT_CRASH(!_createMap.count(type._typeId))
 	_createMap[type._typeId] = createFunction;
