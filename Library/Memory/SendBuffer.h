@@ -9,7 +9,6 @@ class SendBufferChunk;
 /*----------------
 	SendBuffer
 -----------------*/
-
 class SendBuffer
 {
 public:
@@ -30,7 +29,6 @@ private:
 /*--------------------
 	SendBufferChunk
 --------------------*/
-
 class SendBufferChunk : public std::enable_shared_from_this<SendBufferChunk>
 {
 	enum

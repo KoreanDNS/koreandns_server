@@ -12,7 +12,6 @@ class Service;
 /*--------------
 	Session
 ---------------*/
-
 class Session : public IocpObject
 {
 	friend class Accepter;
@@ -93,7 +92,6 @@ private:
 /*-----------------
 	PacketSession
 ------------------*/
-
 struct PacketHeader
 {
 	uint16 size;

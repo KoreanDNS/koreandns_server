@@ -4,7 +4,6 @@
 /*--------------
 	RecvBuffer
 ----------------*/
-
 RecvBuffer::RecvBuffer(int32 bufferSize)
 	: _bufferSize(bufferSize)
 {

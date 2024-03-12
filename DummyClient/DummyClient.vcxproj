@@ -19,17 +19,51 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Common\pch.cpp">
+    <ClCompile Include="..\GameServer\Common\Factory.cpp" />
+    <ClCompile Include="..\GameServer\Common\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">pch.h</PrecompiledHeaderFile>
     </ClCompile>
+    <ClCompile Include="..\GameServer\GameContents\Object\Creature.cpp" />
+    <ClCompile Include="..\GameServer\GameContents\Object\Object.cpp" />
+    <ClCompile Include="..\GameServer\GameContents\Object\Player.cpp" />
+    <ClCompile Include="..\GameServer\GameSessionManager.cpp" />
+    <ClCompile Include="..\GameServer\Utils\ObjectUtils.cpp" />
+    <ClCompile Include="GameContents\Room.cpp" />
+    <ClCompile Include="GameSession.cpp" />
     <ClCompile Include="main.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">pch.h</PrecompiledHeaderFile>
     </ClCompile>
+    <ClCompile Include="Protocol\ClientPacketHandler.cpp" />
+    <ClCompile Include="Protocol\Enum.pb.cc">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Protocol\Protocol.pb.cc">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Protocol\Struct.pb.cc">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Common\pch.h" />
+    <ClInclude Include="..\GameServer\Common\Factory.h" />
+    <ClInclude Include="..\GameServer\Common\pch.h" />
+    <ClInclude Include="..\GameServer\GameContents\Object\Creature.h" />
+    <ClInclude Include="..\GameServer\GameContents\Object\Object.h" />
+    <ClInclude Include="..\GameServer\GameContents\Object\Player.h" />
+    <ClInclude Include="..\GameServer\GameSessionManager.h" />
+    <ClInclude Include="..\GameServer\Utils\ObjectUtils.h" />
+    <ClInclude Include="GameContents\Room.h" />
+    <ClInclude Include="GameSession.h" />
+    <ClInclude Include="Protocol\ClientPacketHandler.h" />
+    <ClInclude Include="Protocol\Enum.pb.h" />
+    <ClInclude Include="Protocol\Protocol.pb.h" />
+    <ClInclude Include="Protocol\Struct.pb.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Library\Protobuf\bin\Enum.proto" />
+    <None Include="..\Library\Protobuf\bin\Protocol.proto" />
+    <None Include="..\Library\Protobuf\bin\Struct.proto" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -86,8 +120,8 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>../../BinOut64\</OutDir>
     <IntDir>$(OutDir)../Obj64/$(ProjectName)/$(Configuration)\</IntDir>
-    <IncludePath>$(SolutionDir)Library\Protobuf\include;$(SolutionDir)Library\;$(SolutionDir)Library\Utils\spdlog-1.12.0\include;$(IncludePath)</IncludePath>
-    <LibraryPath>D:\koreandns_server\Library\Protobuf\lib;../../BinOut64;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)Library\Protobuf\include;$(SolutionDir)Library\;$(SolutionDir)Library\Utils\spdlog-1.12.0\include;$(SolutionDir)DummyClient\;$(SolutionDir)GameServer\;$(SolutionDir)GameServer\Common;$(SolutionDir)GameServer\GameContents;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)Library\Protobuf\lib;../../BinOut64;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>

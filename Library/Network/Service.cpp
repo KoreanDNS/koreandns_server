@@ -6,7 +6,6 @@
 /*-------------
 	Service
 --------------*/
-
 Service::Service(ServiceType type, NetworkAddress address, IocpCoreRef core, SessionFactory factory, int32 maxSessionCount)
 	:	_type(type),
 		_networkAddress(address),
@@ -71,7 +70,6 @@ void Service::ReleaseSession(SessionRef session)
 /*-----------------
 	ClientService
 ------------------*/
-
 ClientService::ClientService(NetworkAddress targetAddress, IocpCoreRef core, SessionFactory factory, int32 maxSessionCount)
 	: Service(ServiceType::Client, targetAddress, core, factory, maxSessionCount)
 {

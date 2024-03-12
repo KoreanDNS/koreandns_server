@@ -99,7 +99,6 @@
     <ClCompile Include="Utils\Profiler\ExecutionTimer.cpp">
       <Filter>Utils\Profiler</Filter>
     </ClCompile>
-    <ClCompile Include="PerformanceMonitoring.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\Macro.h">
@@ -186,7 +185,6 @@
     <ClInclude Include="Utils\Profiler\ExecutionTimer.h">
       <Filter>Utils\Profiler</Filter>
     </ClInclude>
-    <ClInclude Include="PerformanceMonitoring.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ClassDiagram.cd" />

@@ -54,21 +54,21 @@ bool Room::HandleEnterObject(ObjectRef object)
 	}
 
 	// 기존 입장한 플레이어 목록을 신입 플레이어한테 전송해준다.
-	if (object->IsPlayer())
-	{
-		PlayerRef player = std::static_pointer_cast<Player>(object);
-		Protocol::S_Spawn spawnPacket;
+	//if (object->IsPlayer())
+	//{
+	//	PlayerRef player = std::static_pointer_cast<Player>(object);
+	//	Protocol::S_Spawn spawnPacket;
 
-		for (auto& item : _objects)
-		{
-			Protocol::ObjectInfo* objectInfo = spawnPacket.add_objects();
-			objectInfo->CopyFrom(*item.second->GetObjectInfo());
+	//	for (auto& item : _objects)
+	//	{
+	//		Protocol::ObjectInfo* objectInfo = spawnPacket.add_objects();
+	//		objectInfo->CopyFrom(*item.second->GetObjectInfo());
 
-			SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(spawnPacket);
-			if (GameSessionRef session = player->GetSession())
-				session->Send(sendBuffer);
-		}
-	}
+	//		SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(spawnPacket);
+	//		if (GameSessionRef session = player->GetSession())
+	//			session->Send(sendBuffer);
+	//	}
+	//}
 
 	return false;
 }

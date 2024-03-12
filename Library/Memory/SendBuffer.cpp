@@ -1,6 +1,9 @@
 ﻿#include "pch.h"
 #include "SendBuffer.h"
 
+/*----------------
+	SendBuffer
+-----------------*/
 SendBuffer::SendBuffer(SendBufferChunkRef owner, BYTE* buffer, int32 allocSize)
 	:	_owner(owner),
 		_buffer(buffer),
@@ -23,7 +26,6 @@ void SendBuffer::Close(uint32 writeSize)
 /*--------------------
 	SendBufferChunk
 --------------------*/
-
 SendBufferChunk::SendBufferChunk()
 	:	_open(false),
 		_usedSize(0)
@@ -65,6 +67,7 @@ SendBufferRef SendBufferChunk::Open(uint32 allocSize)
 		return nullptr;
 
 	_open = true;
+
 	return MakeSharedFromObjectPool<SendBuffer>(shared_from_this(), Buffer(), allocSize);
 }
 

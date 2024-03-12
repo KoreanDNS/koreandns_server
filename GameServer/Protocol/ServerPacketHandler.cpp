@@ -10,10 +10,11 @@ PacketHandlerFunc GPacketHandler[UINT16_MAX];
 
 bool Handle_INVALID(PacketSessionRef& session, BYTE* buffer, int32 len)
 {
-	UNREFERENCED_PARAMETER(session);
+	UNREFERENCED_PARAMETER(buffer);
+	UNREFERENCED_PARAMETER(len);
 
-	PacketHeader* header = reinterpret_cast<PacketHeader*>(buffer);
-	// TODO : Log
+	session->Disconnect("Handle_INVALID");
+
 	return false;
 }
 
@@ -25,12 +26,11 @@ bool Handle_C_Login(PacketSessionRef& session, Protocol::C_Login& packet)
 
 	for (int32 i = 0; i < 3; ++i)
 	{
-		Protocol::LobbyPlayerInfo*	player	= loginPacket.add_players();
-		Protocol::StatInfo*			posInfo	= player->mutable_stat_info();
-		/*posInfo->set_x(MathUtils::GetRandom(0.f, 100.f));
-		posInfo->set_y(MathUtils::GetRandom(0.f, 100.f));
-		posInfo->set_z(MathUtils::GetRandom(0.f, 100.f));
-		posInfo->set_yaw(MathUtils::GetRandom(0.f, 45.f));*/
+		Protocol::LobbyPlayerInfo*	player		= loginPacket.add_players();
+		Protocol::StatInfo*			statInfo	= player->mutable_stat_info();
+		statInfo->set_hp(1);
+		statInfo->set_attack(2);
+		statInfo->set_max_hp(20);
 	}
 
 	loginPacket.set_success(true);

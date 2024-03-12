@@ -11,6 +11,10 @@
 #include "GameContents/Object/Player.h"
 #include "Utils/ObjectUtils.h"
 
+#ifdef ADD_EXECUTION_TIMER
+ExecutionTimer GExecutionTimer;
+#endif // ADD_EXECUTION_TIMER
+
 enum
 {
 	WORKER_TICK = 64
@@ -36,10 +40,6 @@ void DoWorkerJob(ServerServiceRef& service)
 		ThreadManager::DoGlobalQueueWork();
 	}
 }
-
-#ifdef ADD_EXECUTION_TIMER
-ExecutionTimer GExecutionTimer;
-#endif ADD_EXECUTION_TIMER
 
 int main(void)
 {

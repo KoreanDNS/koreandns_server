@@ -11,7 +11,8 @@ public:
 	template<typename... Args>
 	static Type* Allocate(Args&&... args)
 	{
-		SLIST_ENTRY* entry = ::InterlockedPopEntrySList(&_header);
+		//::InitializeSListHead(); 함수를 사용하지 않은 이유는 _header 전역 변수이기 때문에 애초에 초기화가 되어 있습니다.
+		SLIST_ENTRY*	entry	= ::InterlockedPopEntrySList(&_header);
 		if (nullptr == entry)
 		{
 			entry = static_cast<SLIST_ENTRY*>(::_aligned_malloc(sizeof(Type) + sizeof(SLIST_HEADER), 16));

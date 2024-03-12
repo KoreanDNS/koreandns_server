@@ -4,7 +4,6 @@
 
 ///////////////////////////////////////////
 // Object
-#pragma TODO("오브젝트 풀에서 가져올때마다 매번 생성자, 소멸자 내부에서 new / delete 사용이 되겠지.. 일단 이렇게 가고, 추후 개선해보자")
 Object::Object(Protocol::ObjectInfo* objectInfo)
 	: _typeId(objectInfo->object_id())
 {
@@ -18,8 +17,8 @@ Object::Object(Protocol::ObjectInfo* objectInfo)
 
 Object::~Object()
 {
-	delete _objectInfo;
 	OBJECT_FACTORY.UntrackObjectCounter(_objectInfo->object_id());
+	delete _objectInfo;
 }
 
 std::atomic<int64> Object::_s_idGenerator = 1;

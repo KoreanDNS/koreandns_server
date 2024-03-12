@@ -1,59 +1,12 @@
 ﻿#include "pch.h"
 
 #include <thread>
+#include "Protocol/ClientPacketHandler.h"
+#include "GameSession.h"
 
-char send_data[] = "Hello World";
-
-class DummySession : public PacketSession
-{
-public:
-	DummySession() = default;
-	~DummySession()
-	{
-#ifdef ADD_LOGGING_SYSTEM_V1
-		ReportLog::Register(ReportLogType::CONSOLE_INFO, "~ServerSession");
-#endif // ADD_LOGGING_SYSTEM_V1
-	}
-
-	virtual void OnConnected() override
-	{
-		//Protocol::C_EnterGame enter;
-		const uint16 dataSize = 0;
-		const uint16 packetSize = dataSize + sizeof(PacketHeader);
-
-		SendBufferRef sendBuffer = CORE_GLOBAL.GetSendBufferManager().Open(packetSize);
-
-		PacketHeader* header		= reinterpret_cast<PacketHeader*>(sendBuffer->Buffer());
-		header->size				= sizeof(PacketHeader);
-		header->id					= 1004;
-		//enter.SerializeToArray(&header[1], dataSize);
-		sendBuffer->Close(packetSize);
-
-		Send(sendBuffer);
-	}
-
-	virtual void OnRecvPacket(BYTE* buffer, int32 len) override
-	{
-		UNREFERENCED_PARAMETER(buffer);
-		UNREFERENCED_PARAMETER(len);
-		//PacketHeader header = *((PacketHeader*)buffer);
-		//cout << "Packet ID : " << header.id << "Size : " << header.size << endl;
-
-		//char recv_buffer[4096];
-		//::memcpy(recv_buffer, &buffer[4], header.size - sizeof(PacketHeader));
-		//std::cout << recv_buffer << std::endl;
-	}
-
-	virtual void OnSend(int32 len) override
-	{
-		//cout << "OnSend Len = " << len << endl;
-	}
-
-	virtual void OnDisconnected() override
-	{
-		//cout << "Disconnected" << endl;
-	}
-};
+#ifdef ADD_EXECUTION_TIMER
+ExecutionTimer GExecutionTimer;
+#endif // ADD_EXECUTION_TIMER
 
 enum
 {
@@ -81,17 +34,21 @@ void DoWorkerJob(ClientServiceRef& service)
 	}
 }
 
+///////////////////////////////////////////////////////////////////////////////////////////////
+// 더미 테스트 용도이지만, 현재는 작업을 아직 하지 않아서 간단한 접속 테스트만 할 수 있는정도..
 int main(void)
 {
+	ClientPacketHandler::Initialize();
+
 	ClientServiceRef service = std::make_shared<ClientService>(
 		NetworkAddress("127.0.0.1", 7777),
 		std::make_shared<IocpCore>(),
-		MakeSharedFromObjectPool<DummySession>, // TODO : SessionManager 등
+		MakeSharedFromObjectPool<GameSession>, // TODO : SessionManager 등
 		1000);
 
 	ASSERT_CRASH(service->Start());
 
-		for (int32 i = 0; i < 5; i++)
+	for (int32 i = 0; i < 5; i++)
 	{
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 		HANDLE handle = CORE_GLOBAL.GetThreadManager().Launch([&service]()->void
@@ -107,7 +64,19 @@ int main(void)
 #endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 	}
 
-	std::this_thread::sleep_for(std::chrono::milliseconds(INFINITE));
+	while (true)
+	{
+#ifdef ADD_EXECUTION_TIMER
+		GExecutionTimer.Start();
+#endif // ADD_EXECUTION_TIMER
+#ifdef ADD_LOGGING_SYSTEM_V1
+		if (false == MainThreadLoopIocpCore::GetSingleton().Dispatch(10))
+			break;
+#endif // ADD_LOGGING_SYSTEM_V1
+#ifdef ADD_EXECUTION_TIMER
+		GExecutionTimer.Stop();
+#endif // ADD_EXECUTION_TIMER
+	}
 
 	return 0;
 }

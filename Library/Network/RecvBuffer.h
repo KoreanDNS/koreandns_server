@@ -3,7 +3,6 @@
 /*--------------
 	RecvBuffer
 ----------------*/
-
 class RecvBuffer
 {
 	enum

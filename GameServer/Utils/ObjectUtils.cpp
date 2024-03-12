@@ -12,6 +12,7 @@ ObjectRef ObjectUtils::CreateObject()
 	return object;
 }
 
+#pragma TODO("이걸 일일이 함수로 만드는 게 맞는건가? object단에서 가상 함수를 제공하여 사용하는 게 바람직해 보이네.. 나중에 수정해보자.")
 ObjectRef ObjectUtils::CreatePlayer(GameSessionRef session)
 {
 	PlayerRef player = std::static_pointer_cast<Player>(CreateObject());
