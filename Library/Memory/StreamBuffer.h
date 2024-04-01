@@ -3,7 +3,7 @@
 class StreamBuffer
 {
 public:
-	StreamBuffer(int bufferSize = 8192);
+	explicit StreamBuffer(int bufferSize = 8192);
 	virtual ~StreamBuffer();
 
 	char*	GetBufferPtr()			const;
@@ -36,8 +36,8 @@ private:
 
 private:
 	char*	_buffer;
-	int		_readPos;
-	int		_writePos;
 	int		_bufferSize;
-	int		_nowUseSize;
+	int		_readPos{0};
+	int		_writePos{0};
+	int		_nowUseSize{0};
 };

@@ -7,6 +7,7 @@
 #define TODO(x) message(TODO_MESSAGE(x))
 
 #define WIN32_LEAN_AND_MEAN // 거의 사용되지 않는 내용을 Windows 헤더에서 제외합니다.
+#define _SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING
 
 #include "../../Common/JobDefine/PRIVATE_JOB_DEF.h"
 

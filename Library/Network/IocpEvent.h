@@ -17,8 +17,7 @@ enum class EventType : uint8
 class IocpEvent : public OVERLAPPED
 {
 public:
-	IocpEvent(EventType type);
-
+	IocpEvent(EventType type) : _eventType(type) { Initialize(); }
 	void Initialize();
 
 public:
@@ -32,7 +31,7 @@ public:
 class ConnectEvent : public IocpEvent
 {
 public:
-	ConnectEvent();
+	ConnectEvent() : IocpEvent(EventType::CONNECT) {}
 };
 
 /*--------------------
@@ -41,7 +40,7 @@ public:
 class DisconnectEvent : public IocpEvent
 {
 public:
-	DisconnectEvent();
+	DisconnectEvent() :	IocpEvent(EventType::DISCONNECT) {}
 };
 
 /*----------------
@@ -50,10 +49,10 @@ public:
 class AcceptEvent : public IocpEvent
 {
 public:
-	AcceptEvent();
+	AcceptEvent() :	IocpEvent(EventType::ACCEPT) {}
 
 public:
-	SessionRef	_session;
+	SessionRef _session{nullptr};
 };
 
 /*----------------
@@ -62,7 +61,7 @@ public:
 class RecvEvent : public IocpEvent
 {
 public:
-	RecvEvent();
+	RecvEvent() : IocpEvent(EventType::RECV) {}
 };
 
 /*----------------
@@ -71,7 +70,7 @@ public:
 class SendEvent : public IocpEvent
 {
 public:
-	SendEvent();
+	SendEvent() : IocpEvent(EventType::SEND) {}
 
 public:
 	std::vector<SendBufferRef> _sendBuffers;

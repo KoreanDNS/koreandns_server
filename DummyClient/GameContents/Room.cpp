@@ -8,14 +8,6 @@
 
 RoomRef GRoom = std::make_shared<Room>();
 
-Room::Room()
-{
-}
-
-Room::~Room()
-{
-}
-
 bool Room::HandleEnterObject(ObjectRef object)
 {
 	AddObject(object);

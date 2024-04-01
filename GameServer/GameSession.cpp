@@ -7,6 +7,16 @@
 ExecutionTimer GPacketExecutionTimer;
 #endif // ADD_EXECUTION_TIMER
 
+GameSession::~GameSession()
+{
+	ObjectRef ref = _player.load();
+#ifdef ADD_EXECUTION_TIMER
+	GRoom->DOASYNC(Room::HandleLeaveObject, ref);
+#else // ADD_EXECUTION_TIMER
+	GRoom->DoAsync(&Room::HandleLeaveObject, ref);
+#endif // ADD_EXECUTION_TIMER
+}
+
 void GameSession::OnConnected()
 {
 	GGameSessionManager.Add(static_pointer_cast<GameSession>(shared_from_this()));

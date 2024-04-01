@@ -7,7 +7,6 @@
 	Session
 ---------------*/
 Session::Session()
-	: _recvBuffer(BUFFER_SIZE)
 {
 	_socket = SocketUtils::CreateSocket();
 }

@@ -2,12 +2,9 @@
 #include "StreamBuffer.h"
 
 StreamBuffer::StreamBuffer(const int bufferSize)
+	: _buffer(static_cast<char*>(malloc(bufferSize + 1)))
+	, _bufferSize(bufferSize)
 {
-	_buffer		= reinterpret_cast<char*>(malloc(bufferSize + 1));
-	_bufferSize	= bufferSize;
-	_readPos	= 0;
-	_writePos	= 0;
-	_nowUseSize	= 0;
 }
 
 StreamBuffer::~StreamBuffer()

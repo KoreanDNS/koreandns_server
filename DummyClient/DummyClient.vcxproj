@@ -22,6 +22,7 @@
     <ClCompile Include="..\GameServer\Common\Factory.cpp" />
     <ClCompile Include="..\GameServer\Common\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\GameServer\GameContents\Object\Creature.cpp" />
     <ClCompile Include="..\GameServer\GameContents\Object\Object.cpp" />
@@ -37,12 +38,15 @@
     <ClCompile Include="Protocol\ClientPacketHandler.cpp" />
     <ClCompile Include="Protocol\Enum.pb.cc">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Protocol\Protocol.pb.cc">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Protocol\Struct.pb.cc">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -64,6 +68,11 @@
     <None Include="..\Library\Protobuf\bin\Enum.proto" />
     <None Include="..\Library\Protobuf\bin\Protocol.proto" />
     <None Include="..\Library\Protobuf\bin\Struct.proto" />
+  </ItemGroup>
+  <ItemGroup>
+    <UpToDateCheckInput Include="..\Library\Protobuf\bin\Enum.proto" />
+	<UpToDateCheckInput Include="..\Library\Protobuf\bin\Protocol.proto" />
+	<UpToDateCheckInput Include="..\Library\Protobuf\bin\Struct.proto" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -123,6 +132,12 @@
     <IncludePath>$(SolutionDir)Library\Protobuf\include;$(SolutionDir)Library\;$(SolutionDir)Library\Utils\spdlog-1.12.0\include;$(SolutionDir)DummyClient\;$(SolutionDir)GameServer\;$(SolutionDir)GameServer\Common;$(SolutionDir)GameServer\GameContents;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)Library\Protobuf\lib;../../BinOut64;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>../../BinOut64\</OutDir>
+    <IntDir>$(OutDir)../Obj64/$(ProjectName)/$(Configuration)\</IntDir>
+    <IncludePath>$(SolutionDir)Library\Protobuf\include;$(SolutionDir)Library\;$(SolutionDir)Library\Utils\spdlog-1.12.0\include;$(SolutionDir)DummyClient\;$(SolutionDir)GameServer\;$(SolutionDir)GameServer\Common;$(SolutionDir)GameServer\GameContents;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)Library\Protobuf\lib;../../BinOut64;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -157,6 +172,9 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

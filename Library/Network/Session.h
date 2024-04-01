@@ -76,7 +76,7 @@ private:
 	std::atomic<bool>		_connected;
 
 							/* 수신 관련 */
-	RecvBuffer				_recvBuffer;
+	RecvBuffer				_recvBuffer{BUFFER_SIZE};
 
 							/* 송신 관련 */
 	SendQueue				_sendQueue;

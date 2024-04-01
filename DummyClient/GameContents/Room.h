@@ -3,8 +3,8 @@
 class Room : public JobQueue
 {
 public:
-	Room();
-	virtual ~Room();
+	Room()			= default;
+	virtual ~Room()	= default;
 
 	bool HandleEnterObject(ObjectRef object);
 	bool HandleLeaveObject(ObjectRef object);

@@ -7,18 +7,6 @@
 /*------------------
 	ThreadManager
 -------------------*/
-
-ThreadManager::ThreadManager()
-{
-	// Main Thread
-	InitializeTLS();
-}
-
-ThreadManager::~ThreadManager()
-{
-	Join();
-}
-
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 HANDLE ThreadManager::Launch(std::function<void(void)> callback)
 #else // BUGFIX_SERVICE_TERMINATION_HANDLING

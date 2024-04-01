@@ -11,7 +11,7 @@ class RecvBuffer
 	};
 
 public:
-	RecvBuffer(int32 bufferSize);
+	explicit RecvBuffer(int32 bufferSize);
 	~RecvBuffer();
 
 	void	Clean();
@@ -24,9 +24,9 @@ public:
 	int32	FreeSize()	{ return _capacity - _writePos; }
 
 private:
-	int32				_capacity	= 0;
-	int32				_bufferSize = 0;
-	int32				_readPos	= 0;
-	int32				_writePos	= 0;
+	int32				_capacity{0};
+	int32				_bufferSize{0};
+	int32				_readPos{0};
+	int32				_writePos{0};
 	std::vector<BYTE>	_buffer;
 };

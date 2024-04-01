@@ -10,8 +10,8 @@
 class ThreadManager
 {
 public:
-	ThreadManager();
-	~ThreadManager();
+	ThreadManager()		{ InitializeTLS(); }
+	~ThreadManager()	{ Join(); }
 
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	HANDLE	Launch(std::function<void(void)> callback);

@@ -26,16 +26,6 @@ void SendBuffer::Close(uint32 writeSize)
 /*--------------------
 	SendBufferChunk
 --------------------*/
-SendBufferChunk::SendBufferChunk()
-	:	_open(false),
-		_usedSize(0)
-{
-}
-
-SendBufferChunk::~SendBufferChunk()
-{
-}
-
 #ifdef REFACTORING_SEND_BUFFER_CHUNK_V1
 void SendBufferChunk::Reset(uint32 allocSize)
 {

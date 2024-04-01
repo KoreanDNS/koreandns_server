@@ -11,11 +11,9 @@
 
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 Accepter::Accepter(ServerServiceRef& service)
-	: _socket(INVALID_SOCKET)
-	, _service(service)
+	: _service(service)
 #else // BUGFIX_SERVICE_TERMINATION_HANDLING
 Accepter::Accepter()
-	: _socket(INVALID_SOCKET)
 #endif // BUGFIX_SERVICE_TERMINATION_HANDLING
 {
 }

@@ -61,7 +61,7 @@ protected:
 	IocpCoreRef				_iocpCore;
 
 	std::set<SessionRef>	_sessions;
-	int32					_sessionCount;
+	int32					_sessionCount = 0;
 	int32					_maxSessionCount;
 	SessionFactory			_sessionFactory;
 
@@ -96,7 +96,7 @@ public:
 	virtual void	CloseService()	override;
 
 private:
-	AccepterRef		_accepter = nullptr;
+	AccepterRef		_accepter{nullptr};
 };
 
 extern HANDLE GModuleIoHandle;

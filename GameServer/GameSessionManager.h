@@ -5,6 +5,9 @@ using GameSessionRef = std::shared_ptr<class GameSession>;
 class GameSessionManager
 {
 public:
+	GameSessionManager()	= default;
+	~GameSessionManager()	= default;
+
 	void Add(GameSessionRef session);
 	void Remove(GameSessionRef session);
 	void Broadcast(SendBufferRef sendBuffer);

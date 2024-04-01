@@ -7,15 +7,8 @@
 class GameSession : public PacketSession
 {
 public:
-	~GameSession()
-	{
-		ObjectRef ref = _player.load();
-#ifdef ADD_EXECUTION_TIMER
-		GRoom->DOASYNC(Room::HandleLeaveObject, ref);
-#else // ADD_EXECUTION_TIMER
-		GRoom->DoAsync(&Room::HandleLeaveObject, ref);
-#endif // ADD_EXECUTION_TIMER
-	}
+	GameSession() = default;
+	virtual ~GameSession();
 
 	virtual void	OnConnected()							override;
 	virtual void	OnDisconnected()						override;

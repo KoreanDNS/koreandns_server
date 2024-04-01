@@ -37,8 +37,8 @@ class SendBufferChunk : public std::enable_shared_from_this<SendBufferChunk>
 	};
 
 public:
-	SendBufferChunk();
-	~SendBufferChunk();
+	SendBufferChunk()	= default;
+	~SendBufferChunk()	= default;
 
 #ifdef REFACTORING_SEND_BUFFER_CHUNK_V1
 	void				Reset(uint32 allocSize);
@@ -58,8 +58,8 @@ private:
 #else // REFACTORING_SEND_BUFFER_CHUNK_V1
 	std::array<BYTE, SEND_BUFFER_CHUNK_SIZE>	_buffer;
 #endif // REFACTORING_SEND_BUFFER_CHUNK_V1
-	bool										_open;
-	uint32										_usedSize;
+	bool										_open{false};
+	uint32										_usedSize{0};
 };
 
 /*---------------------

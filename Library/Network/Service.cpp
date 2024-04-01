@@ -11,7 +11,6 @@ Service::Service(ServiceType type, NetworkAddress address, IocpCoreRef core, Ses
 		_networkAddress(address),
 		_iocpCore(core),
 		_sessionFactory(factory),
-		_sessionCount(0),
 		_maxSessionCount(maxSessionCount)
 {
 	UNREFERENCED_PARAMETER(CORE_GLOBAL); // 지우면 안됨, SocketUtils::Initialize() 초기화 사용

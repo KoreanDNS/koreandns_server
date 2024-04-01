@@ -40,7 +40,7 @@ private:
 	void			ProcessAccept(AcceptEvent* acceptEvent);
 
 protected:
-	SOCKET							_socket;
+	SOCKET							_socket{INVALID_SOCKET};
 	std::vector<AcceptEvent*>		_acceptEvents;
 #ifdef BUGFIX_SERVICE_TERMINATION_HANDLING
 	std::weak_ptr<ServerService>	_service;
