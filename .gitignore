@@ -25,3 +25,4 @@ protoc-25.2-win64/*
 Tools/PacketGenerator/__pycache__/ProtoParser.cpython-39.pyc
 *.bin
 .vs/koreandns_server/v17/DocumentLayout.json
+/Library/boost_1_85_0

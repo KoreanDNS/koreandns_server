@@ -131,7 +131,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IncludePath>$(SolutionDir)$(ProjectName);$(SolutionDir)$(ProjectName)\Utils\spdlog-1.12.0\include;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)$(ProjectName);$(SolutionDir)$(ProjectName)\Utils\spdlog-1.12.0\include;$(SolutionDir)$(ProjectName)\boost_1_85_0;$(IncludePath)</IncludePath>
     <OutDir>../../../BinOut64\</OutDir>
     <IntDir>$(OutDir)../Obj64/$(ProjectName)/$(Configuration)\</IntDir>
   </PropertyGroup>

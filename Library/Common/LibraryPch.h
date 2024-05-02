@@ -49,6 +49,3 @@
 #endif // ADD_LOGGING_SYSTEM_V1
 
 #include "Thread/ThreadManager.h"
-
-#include <concurrent_queue.h>
-#include <concurrent_vector.h>

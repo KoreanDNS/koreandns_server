@@ -73,8 +73,8 @@
   </ItemGroup>
   <ItemGroup>
     <UpToDateCheckInput Include="..\Library\Protobuf\bin\Enum.proto" />
-	<UpToDateCheckInput Include="..\Library\Protobuf\bin\Protocol.proto" />
-	<UpToDateCheckInput Include="..\Library\Protobuf\bin\Struct.proto" />
+    <UpToDateCheckInput Include="..\Library\Protobuf\bin\Protocol.proto" />
+    <UpToDateCheckInput Include="..\Library\Protobuf\bin\Struct.proto" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>15.0</VCProjectVersion>
@@ -145,7 +145,7 @@
     <LinkIncremental>false</LinkIncremental>
     <OutDir>../../BinOut64\</OutDir>
     <IntDir>$(OutDir)../Obj64/$(ProjectName)/$(Configuration)\</IntDir>
-    <IncludePath>$(SolutionDir)Library\;$(SolutionDir)Library\Protobuf\include;$(SolutionDir)Library\Utils\spdlog-1.12.0\include;$(SolutionDir)GameServer\;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)Library\;$(SolutionDir)Library\Protobuf\include;$(SolutionDir)Library\Utils\spdlog-1.12.0\include;$(SolutionDir)Library\boost_1_85_0;$(SolutionDir)GameServer\;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)Library\Protobuf\lib;../../BinOut64;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
