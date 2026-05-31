@@ -9,8 +9,6 @@
 #define ADD_LOGGING_SYSTEM_V1									// spdlog를 사용하여 로그를 출력하되, MainLoopThread로 메시지를 전달하여 로그를 찍는다.
 #define ADD_EXECUTION_TIMER										// 작업 실행 시간을 측정해보자.
 
-#define BOOST_LOCKFREE_REFACTOR_OBJECT_POOL
-
 ////////////////////////////////////////////////////////////////////
 // 추후, 개발할 예정 (패킷 압축을 제외한 나머지 작업들이 어느정도 완료되었을 때 컨텐츠 추가 작업을 하자!)
 // 개발하고 싶은 리스트들은 많이 있지만.. 금전적 시간 여유가 없네...
