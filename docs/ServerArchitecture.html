@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서버 엔진 아키텍처 문서</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2027;
+    --panel2: #222b35;
+    --text: #d6dde6;
+    --muted: #8b97a5;
+    --accent: #4ea1ff;
+    --accent2: #ffb84e;
+    --green: #56d364;
+    --red: #ff7b72;
+    --border: #2d3742;
+    --code-bg: #11161c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "맑은 고딕", Roboto, sans-serif;
+    line-height: 1.7;
+    font-size: 16px;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 40px 24px 120px; }
+  header.hero {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px; margin-bottom: 8px;
+  }
+  h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -.5px; }
+  h2 {
+    font-size: 1.5rem; margin: 56px 0 16px; padding-top: 12px;
+    border-top: 1px solid var(--border); letter-spacing: -.3px;
+  }
+  h3 { font-size: 1.15rem; margin: 28px 0 10px; color: #fff; }
+  p { margin: 12px 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .lead { color: var(--muted); font-size: 1.05rem; }
+  code {
+    background: var(--code-bg); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 5px; font-size: .88em;
+    font-family: "Cascadia Code", "Consolas", "D2Coding", monospace;
+    color: #e6d28b;
+  }
+  /* callout boxes */
+  .box { border-radius: 10px; padding: 16px 20px; margin: 20px 0; border: 1px solid var(--border); background: var(--panel); }
+  .box.summary { border-left: 4px solid var(--accent); }
+  .box.star { border-left: 4px solid var(--accent2); background: #221d12; }
+  .box.warn { border-left: 4px solid var(--red); background: #251618; }
+  .box.good { border-left: 4px solid var(--green); background: #15231a; }
+  .box .t { font-weight: 700; margin-bottom: 6px; display:block; }
+  /* TOC */
+  nav.toc {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 24px; margin: 28px 0;
+  }
+  nav.toc b { display:block; margin-bottom: 8px; color:#fff; }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 36px; }
+  nav.toc li { margin: 4px 0; break-inside: avoid; }
+  /* tables */
+  table { border-collapse: collapse; width: 100%; margin: 18px 0; font-size: .92rem; }
+  th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--panel2); color: #fff; }
+  tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+  /* mermaid */
+  .diagram {
+    background: #f7f9fc; border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin: 22px 0; overflow-x: auto; text-align: center;
+  }
+  .diagram pre.mermaid { margin: 0; }
+  .cap { color: var(--muted); font-size: .85rem; margin-top: -10px; margin-bottom: 22px; }
+  pre.ascii {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; overflow-x: auto; font-family: "Cascadia Code","Consolas",monospace;
+    font-size: .82rem; line-height: 1.45; color: #b9c4d0;
+  }
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  .kbd { color: var(--accent2); font-weight: 700; }
+  .tag { display:inline-block; background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:1px 8px; font-size:.78rem; color:var(--muted); margin-left:6px; }
+  ul li, ol li { margin: 6px 0; }
+  .src { color: var(--muted); font-size: .85rem; }
+  footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>서버 엔진 아키텍처 문서</h1>
+    <p class="lead">IOCP 기반 멀티스레드 네트워크 + <b>Job(액터) 모델</b>로 게임 로직을 <i>락 없이</i> 직렬화하는 MMORPG 서버 엔진. 동접 약 4,000명 기준.</p>
+  </header>
+
+  <div class="box summary">
+    <span class="t">📌 가장 중요한 한 문장</span>
+    네트워크는 <b>IOCP</b>로 받고, 게임 로직은 <b>Job</b>으로 만들어 해당 객체(<code>Room</code>)의 <code>JobQueue</code>에 넘긴다.
+    JobQueue는 <b>한 번에 한 스레드만 실행</b>하므로 컨텐츠 코드는 <b>락 없이 안전</b>하다.
+  </div>
+
+  <nav class="toc">
+    <b>목차</b>
+    <ol>
+      <li><a href="#s1">한눈에 보기 (전체 구조)</a></li>
+      <li><a href="#s2">핵심 개념 4가지</a></li>
+      <li><a href="#s3">스레드 구성 &amp; 워커 루프</a></li>
+      <li><a href="#s4">패킷 수신 → 처리 흐름</a></li>
+      <li><a href="#s5">Job 시스템 심층 (액터 모델) ⭐</a></li>
+      <li><a href="#s6">송신 흐름 &amp; SendBuffer</a></li>
+      <li><a href="#s7">메모리 풀 (ObjectPool / SLIST)</a></li>
+      <li><a href="#s8">타이머 (JobTimer)</a></li>
+      <li><a href="#s9">세션/접속 생명주기</a></li>
+      <li><a href="#s10">디렉터리 / 클래스 맵</a></li>
+      <li><a href="#s11">4,000 동접 관점 체크포인트</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===================== 1 ===================== -->
+  <h2 id="s1">1. 한눈에 보기 (전체 구조)</h2>
+
+  <div class="diagram">
+  <pre class="mermaid">
+flowchart TB
+    Client["게임 클라이언트 (~4,000)"]
+    OS["Windows IOCP
+(I/O Completion Port)"]
+    Client &lt;--&gt;|TCP| OS
+
+    subgraph ENGINE["Library (엔진)"]
+        direction TB
+        subgraph WT["워커 스레드 풀 (5개) — DoWorkerJob 루프"]
+            T1["Thread"]
+            T2["Thread"]
+            T3["Thread"]
+            T4["Thread"]
+            T5["Thread"]
+        end
+        subgraph NET["① 네트워크 계층"]
+            ACC["Accepter
+(접속 수락)"]
+            SES["Session / PacketSession
+(송수신 · 패킷 조립)"]
+        end
+        subgraph JOB["② Job 계층 (액터 모델)"]
+            GQ["GlobalQueue
+(처리할 JobQueue 모음)"]
+            JT["JobTimer
+(예약/주기 작업)"]
+        end
+        subgraph MEM["③ 메모리"]
+            OP["ObjectPool (SLIST 락프리)"]
+            SB["SendBuffer (TLS)"]
+        end
+    end
+
+    subgraph GAME["GameServer (컨텐츠)"]
+        ROOM["Room = JobQueue
+(게임 월드/존)"]
+        OBJ["Player / Creature / Object"]
+        ROOM --> OBJ
+    end
+
+    OS --> WT
+    WT --> NET
+    NET --> |"패킷 → DoAsync"| JOB
+    JOB --> ROOM
+    NET -.사용.-> MEM
+    ROOM -.사용.-> MEM
+  </pre>
+  </div>
+
+  <table>
+    <thead><tr><th>계층</th><th>역할</th><th>핵심 클래스</th></tr></thead>
+    <tbody>
+      <tr><td>네트워크</td><td>TCP 접속 수락, 비동기 송수신, 패킷 조립</td><td><code>IocpCore</code>, <code>Accepter</code>, <code>Session</code>/<code>PacketSession</code>, <code>Service</code></td></tr>
+      <tr><td>Job(액터)</td><td>게임 로직을 스레드 안전하게 직렬 실행</td><td><code>JobQueue</code>, <code>GlobalQueue</code>, <code>Job</code>, <code>JobTimer</code></td></tr>
+      <tr><td>메모리</td><td>객체/버퍼 재사용으로 할당 비용 제거</td><td><code>ObjectPool</code>(SLIST), <code>ObjectPoolTLS</code>, <code>SendBuffer</code></td></tr>
+      <tr><td>컨텐츠</td><td>실제 게임 규칙</td><td><code>Room</code>, <code>Player</code>, <code>Object</code>, <code>ServerPacketHandler</code></td></tr>
+    </tbody>
+  </table>
+
+  <!-- ===================== 2 ===================== -->
+  <h2 id="s2">2. 핵심 개념 4가지 <span class="tag">이것만 알면 80%</span></h2>
+
+  <h3>① IOCP — "끝나면 알려줘" 방식 비동기 I/O</h3>
+  <ul>
+    <li>소켓 입출력(<code>WSARecv</code>/<code>WSASend</code>/<code>AcceptEx</code>)을 <b>걸어만 두고</b> 스레드는 다른 일을 합니다.</li>
+    <li>OS가 I/O를 끝내면 완료 통보를 <b>완료 포트(IOCP) 큐</b>에 넣고, 워커 스레드가 <code>GetQueuedCompletionStatus</code>로 꺼내 처리합니다.</li>
+    <li>스레드 5개로 수천 개 소켓을 감당하는 비결. <b>스레드 수 ≠ 동접 수.</b></li>
+  </ul>
+
+  <div class="box star">
+    <span class="t">② Job 시스템 = 액터 모델 ⭐ (이 엔진의 심장)</span>
+    <ul>
+      <li><b>하나의 <code>JobQueue</code>는 같은 순간 오직 한 스레드만 실행</b>합니다. → <code>Room</code> 내부 로직은 <b>락이 필요 없습니다.</b></li>
+      <li>게임 로직을 "지금 직접 실행"하지 않고 <b>일감(Job)으로 만들어 큐에 넣습니다</b>(<code>DoAsync</code>). 누군가 한 명이 순서대로 꺼내 실행합니다.</li>
+      <li>멀티스레드인데도 컨텐츠 코드는 <b>싱글스레드처럼</b> 짤 수 있다 → 데이터 레이스/데드락 위험 급감. (자세히는 5장)</li>
+    </ul>
+  </div>
+
+  <h3>③ 메모리 풀 — 할당/해제를 안 한다</h3>
+  <ul>
+    <li>패킷마다 <code>new/delete</code>를 하면 4천 동접에서 힙 경합이 병목이 됩니다.</li>
+    <li><code>ObjectPool</code>은 객체를 <b>재사용</b>합니다. 비어 있으면 한 번만 할당하고, <code>Free</code> 시 실제 해제 대신 풀에 되돌립니다.</li>
+    <li>멀티스레드 동시 접근은 <b>Windows SLIST(락프리 단일 연결 리스트)</b>로 처리 → 락 경합 없음. (자세히는 7장)</li>
+  </ul>
+
+  <h3>④ 참조 카운팅 생명주기 — 비동기 중 객체가 사라지지 않게</h3>
+  <ul>
+    <li>모든 핵심 객체는 <code>shared_ptr</code>(<code>SessionRef</code>, <code>JobRef</code>, <code>RoomRef</code> …)로 관리됩니다.</li>
+    <li>비동기 I/O를 걸 때 <code>IocpEvent._owner = shared_from_this()</code>로 <b>참조를 1 올려</b> 두어, I/O가 OS에서 진행되는 동안 세션이 파괴되지 않도록 보장합니다(완료 시 <code>_owner = nullptr</code>로 반납).</li>
+  </ul>
+
+  <!-- ===================== 3 ===================== -->
+  <h2 id="s3">3. 스레드 구성 &amp; 워커 루프</h2>
+
+  <div class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    subgraph MAIN["메인 스레드"]
+        M["MainThreadLoopIocpCore
+Dispatch(10) — 로그 시스템"]
+    end
+    subgraph WORKERS["워커 스레드 5개 (동일 루프 반복)"]
+        direction TB
+        S1["① IocpCore-&gt;Dispatch(10)
+네트워크 I/O → 패킷 → 인게임 로직"]
+        S2["② DistributeReservedJobs()
+JobTimer: 시간 된 예약 작업 배달"]
+        S3["③ DoGlobalQueueWork()
+GlobalQueue에서 JobQueue 꺼내 실행"]
+        S1 --> S2 --> S3 --> S1
+    end
+  </pre>
+  </div>
+
+  <p>워커 한 바퀴마다 <code>LEndTickCount = now + 64ms</code>를 설정합니다(<code>WORKER_TICK</code>).
+  이 <b>시간 예산(64ms)</b>은 "한 JobQueue가 일감을 너무 오래 독점하지 못하게" 하는 공정성 장치입니다(5장).</p>
+  <p class="src">코드: <code>GameServer/main.cpp:23</code> <code>DoWorkerJob</code>, <code>Library/Thread/ThreadManager.cpp:51</code></p>
+
+  <!-- ===================== 4 ===================== -->
+  <h2 id="s4">4. 패킷 수신 → 처리 전체 흐름</h2>
+  <p>클라이언트가 <code>C_Move</code>(이동 요청)를 보냈을 때:</p>
+
+  <div class="diagram">
+  <pre class="mermaid">
+sequenceDiagram
+    participant C as 클라이언트
+    participant OS as IOCP
+    participant W as 워커 스레드
+    participant S as Session
+    participant H as PacketHandler
+    participant R as Room (JobQueue)
+    participant Other as 다른 플레이어
+
+    C->>OS: TCP 데이터 전송
+    OS-->>W: GetQueuedCompletionStatus (RECV 완료)
+    W->>S: Dispatch → ProcessRecv
+    S->>S: RecvBuffer에 누적
+    S->>S: OnRecv: [size][id][data] 단위로 패킷 분리
+    S->>H: OnRecvPacket → HandlePacket (id로 분기)
+    H->>R: GRoom->DoAsync(&Room::HandleMove, packet)
+    Note over R: 지금 실행 X — 일감만 큐에 PUSH
+    R-->>W: (다른/같은 워커가) GlobalQueue 통해 Execute
+    R->>R: HandleMove 실행 (락 없음)
+    R->>Other: Broadcast(S_Move) → 각 Session->Send
+    S->>S: RegisterRecv (다음 수신 다시 걸기)
+  </pre>
+  </div>
+
+  <div class="box">
+    <span class="t">포인트</span>
+    <ul>
+      <li>패킷 핸들러(<code>Handle_C_Move</code>)는 <b>로직을 직접 실행하지 않고</b> <code>Room</code>의 JobQueue에 <code>DoAsync</code>로 <b>넘기기만</b> 합니다.</li>
+      <li>그래서 여러 워커가 동시에 패킷을 받아도, 특정 <code>Room</code>의 로직은 <b>항상 한 스레드씩</b> 순서대로 실행됩니다.</li>
+      <li>패킷 포맷: <code>[size(2)][id(2)][data...]</code> — <code>id</code>로 핸들러 테이블(<code>GPacketHandler[]</code>)에서 함수를 찾습니다.</li>
+    </ul>
+  </div>
+  <p class="src">코드: <code>Library/Network/Session.cpp:289</code> <code>PacketSession::OnRecv</code>, <code>GameServer/Protocol/ServerPacketHandler.cpp:88</code></p>
+
+  <!-- ===================== 5 ===================== -->
+  <h2 id="s5">5. Job 시스템 심층 — 왜 락이 필요 없는가 ⭐</h2>
+
+  <div class="box star">
+    <span class="t">핵심 불변식(invariant)</span>
+    <b>하나의 <code>JobQueue</code>(=하나의 <code>Room</code>)는 어느 순간에도 단 하나의 스레드만 <code>Execute</code> 중이다.</b><br>
+    이걸 보장하는 장치는 <code>JobQueue</code> 안의 원자적 카운터 <code>_jobCount</code> 하나입니다.
+  </div>
+
+  <div class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    A["여러 스레드가 Room->DoAsync(...) 호출"] --> B["Push(job)
+_jobCount.fetch_add(1)"]
+    B --> C{"이전 카운트 == 0?
+(내가 첫 일감을 넣었나)"}
+    C --> |예| D["이 JobQueue를
+GlobalQueue에 등록"]
+    C --> |아니오| E["등록 안 함
+(이미 누군가 처리 중/예정)"]
+    D --> F["워커가 GlobalQueue에서 꺼내
+Execute() 시작"]
+    F --> G["PopAll → 쌓인 Job 전부 실행"]
+    G --> H{"_jobCount -= 처리수
+== 0 ?"}
+    H --> |"예, 남은 일 없음"| I["종료 (큐 비활성)"]
+    H --> |"아니오, 새 일감 들어옴"| J{"시간예산(64ms) 초과?"}
+    J --> |아니오| G
+    J --> |예| K["GlobalQueue에 다시 등록
+(다른 일도 양보) → break"]
+    K --> F
+  </pre>
+  </div>
+
+  <h3>작동 원리</h3>
+  <ol>
+    <li><b>첫 일감을 넣은 스레드만</b> 그 JobQueue를 GlobalQueue에 올립니다(<code>prevCount == 0</code>). → 한 큐가 중복 등록되지 않음 = 동시에 두 스레드가 같은 Room을 실행하는 일이 없음.</li>
+    <li>실행 중 새 일감이 더 들어오면 <code>_jobCount</code>가 0이 아니므로 <b>추가 등록 없이</b> 현재 실행 스레드가 이어서 처리합니다.</li>
+    <li>64ms를 넘기면 자기 자신을 GlobalQueue에 <b>다시 등록하고 양보</b>합니다. → 한 Room이 워커를 독점해 다른 Room이 굶는 것을 방지(공정성).</li>
+  </ol>
+
+  <div class="box good">
+    <span class="t">그래서 얻는 것</span>
+    <ul>
+      <li><code>Room::_objects</code>(플레이어 목록) 같은 공유 자료구조에 <b>락이 전혀 없습니다</b>. 직렬 실행이 보장되니까요.</li>
+      <li>컨텐츠 개발자는 멀티스레드를 거의 의식하지 않고 짤 수 있습니다.</li>
+    </ul>
+  </div>
+  <div class="box warn">
+    <span class="t">⚠️ 주의</span>
+    <b>다른 Room/JobQueue의 데이터를 직접 만지면 깨집니다.</b> 반드시 그 객체의 <code>DoAsync</code>로 넘겨야 합니다.
+  </div>
+  <p class="src">코드: <code>Library/Job/JobQueue.cpp:8</code> <code>Push</code>/<code>Execute</code>, <code>Library/Job/JobQueue.h:14</code></p>
+
+  <!-- ===================== 6 ===================== -->
+  <h2 id="s6">6. 송신(Send) 흐름 &amp; SendBuffer</h2>
+
+  <div class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    L["로직: MakeSendBuffer(packet)"] --> SBO["SendBufferManager.Open()
+TLS Chunk에서 잘라 씀"]
+    SBO --> SND["Session::Send(sendBuffer)
+_sendQueue.push (concurrent_queue)"]
+    SND --> RS["RegisterSend()"]
+    RS --> CAS{"InterlockedCompareExchange
+_sendRegistered 0→1 성공?"}
+    CAS --> |"실패(이미 전송 중)"| WAIT["대기 — 다음 번에 함께 전송"]
+    CAS --> |성공| GATHER["_sendQueue 비우며
+WSABUF 배열로 모음 (Scatter-Gather)"]
+    GATHER --> WSASEND["WSASend (한 번에 여러 버퍼 전송)"]
+    WSASEND --> |완료 통보| PS["ProcessSend
+_sendRegistered=0 → 남은 거 있으면 다시 전송"]
+  </pre>
+  </div>
+
+  <div class="box">
+    <span class="t">포인트</span>
+    <ul>
+      <li>세션당 <b>동시에 하나의 <code>WSASend</code>만</b> 진행(<code>_sendRegistered</code> 플래그). 나머지는 큐에 모았다가 다음에 한 번에 보냄 → <b>Scatter-Gather</b>로 시스템 콜 횟수 절감.</li>
+      <li><code>SendBuffer</code>는 <code>ObjectPool</code>로 재사용되고, 실제 메모리는 스레드 로컬 <code>SendBufferChunk</code>(TLS)에서 잘라 씁니다 → 락 없이 빠른 버퍼 발급.</li>
+      <li><code>Broadcast</code>는 같은 <code>SendBufferRef</code>를 여러 세션이 공유(참조 카운팅)하여 메모리 복사를 줄입니다.</li>
+    </ul>
+  </div>
+  <p class="src">코드: <code>Library/Network/Session.cpp:136</code> <code>RegisterSend</code>, <code>Library/Memory/SendBuffer.h</code></p>
+
+  <!-- ===================== 7 ===================== -->
+  <h2 id="s7">7. 메모리 풀 (ObjectPool / SLIST)</h2>
+
+  <div class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    AL["Allocate()"] --> POP["SLIST에서 Pop
+(락프리)"]
+    POP --> Q{"풀에 있나?"}
+    Q --> |있음| REUSE["재사용 (placement new)"]
+    Q --> |없음| NEW["_aligned_malloc 한 번만
+Capacity++"]
+    FR["Free()"] --> DTOR["소멸자 호출"]
+    DTOR --> PUSH["SLIST에 Push
+(실제 free 안 함, 풀에 보관)"]
+  </pre>
+  </div>
+
+  <ul>
+    <li><code>Allocate</code>/<code>Free</code>는 모든 워커 스레드가 패킷마다 두드리는 <b>초핫패스</b>입니다. 그래서 <b>Windows SLIST</b>(<code>InterlockedPushEntrySList</code>/<code>PopEntrySList</code>) 기반 <b>락프리</b> 풀을 사용합니다.</li>
+    <li>통계 카운터: <code>_capacityCount</code>(총 확보), <code>_reservationCount</code>(여유분), <code>_usageCount</code>(사용 중) — <code>Interlocked</code>로 갱신.</li>
+    <li><code>ObjectPoolTLS</code>는 스레드별로 200개씩(<code>ALLOC_COUNT</code>) 청크 단위로 떼어와 더 빠르게 발급하는 변형입니다.</li>
+    <li>적용 예: <code>Job</code>, <code>JobData</code>, <code>SendBuffer</code>, <code>SendBufferChunk</code>, <code>AcceptEvent</code> 등.</li>
+  </ul>
+  <p class="src">코드: <code>Library/Memory/ObjectPool.h</code> (외부 라이브러리 의존 없음 — OS 제공 SLIST 사용)</p>
+
+  <!-- ===================== 8 ===================== -->
+  <h2 id="s8">8. 타이머 (JobTimer) — 주기적 작업</h2>
+
+  <div class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    RES["JobQueue::DoTimer(100ms, &Room::UpdateTick)"] --> PQ["JobTimer: priority_queue에
+(실행시각, JobData) 예약"]
+    LOOP["워커 루프 ②
+DistributeReservedJobs(now)"] --> CHK{"실행시각 &lt;= now?"}
+    CHK --> |예| DISP["해당 owner JobQueue에
+Push → 곧 Execute"]
+    CHK --> |아니오| SKIP["대기"]
+    DISP --> AGAIN["UpdateTick 안에서 또 100ms 뒤로
+자기 예약 → 주기 반복"]
+  </pre>
+  </div>
+
+  <ul>
+    <li><code>Room::UpdateTick</code>처럼 "100ms마다" 같은 주기 작업에 사용. 실행 시각 기준 <b>최소 힙(priority_queue)</b>으로 관리합니다.</li>
+    <li>시간이 된 작업은 자기 owner(<code>Room</code>)의 JobQueue로 들어가므로 <b>여기서도 직렬 실행 보장</b>이 유지됩니다.</li>
+  </ul>
+  <p class="src">코드: <code>Library/Job/JobTimer.h</code>, <code>GameServer/GameContents/Room.cpp:130</code></p>
+
+  <!-- ===================== 9 ===================== -->
+  <h2 id="s9">9. 세션/접속 생명주기</h2>
+
+  <div class="diagram">
+  <pre class="mermaid">
+sequenceDiagram
+    participant A as Accepter
+    participant Svc as ServerService
+    participant Sess as Session
+    participant Room as Room
+
+    Note over A: 시작 시 maxSessionCount 만큼 AcceptEx 미리 걸어둠
+    A->>Sess: CreateSession (IOCP 등록)
+    A->>A: AcceptEx 대기
+    Note over A: 클라 접속!
+    A->>Sess: ProcessConnect → _connected=true
+    Sess->>Svc: AddSession
+    Sess->>Sess: OnConnected (GameSessionManager 등록)
+    Sess->>Sess: RegisterRecv (수신 시작)
+    Note over Sess: ... 플레이 중 (C_EnterGame → Room 입장) ...
+    Sess->>Room: 접속 종료 시 DoAsync(HandleLeaveObject)
+    Sess->>Svc: ReleaseSession
+  </pre>
+  </div>
+
+  <ul>
+    <li>서버 시작 시 <code>AcceptEx</code>를 <b>미리 여러 개</b> 걸어두어 접속 폭주에 대비합니다(<code>maxSessionCount</code>개).</li>
+    <li>접속 → <code>C_EnterGame</code> → <code>ObjectUtils::CreatePlayer</code> → <code>Room::HandleEnterObject</code>(Job) 로 월드 입장.</li>
+  </ul>
+  <p class="src">코드: <code>Library/Network/Accepter.cpp</code>, <code>GameServer/GameSession.cpp</code></p>
+
+  <!-- ===================== 10 ===================== -->
+  <h2 id="s10">10. 디렉터리 / 클래스 맵</h2>
+
+  <pre class="ascii">
+Library/                  ← 재사용 가능한 서버 엔진
+├─ Network/   IocpCore, Accepter, Session, Service, RecvBuffer, SocketUtils
+├─ Job/       JobQueue, GlobalQueue, Job, JobTimer   ← 액터 모델
+├─ Memory/    ObjectPool(SLIST), ObjectPoolTLS, SendBuffer, RefCounting
+├─ Thread/    ThreadManager (워커 스레드 + TLS 초기화)
+├─ Common/    CoreGlobal(싱글톤 허브), CoreTLS, Types, Macro
+└─ Database/  DBConnector (DB 연동 골격)
+
+GameServer/               ← 실제 게임 컨텐츠
+├─ GameContents/  Room(=JobQueue), Object/Player/Creature
+├─ Protocol/      ServerPacketHandler (protobuf 패킷 분기)
+├─ GameSession(Manager)
+└─ main.cpp       서비스 생성 + 워커 스레드 5개 기동
+
+Common/JobDefine/  기능 토글 매크로(#define)로 리팩토링 버전 관리
+  </pre>
+
+  <ul>
+    <li><code>CoreGlobal</code>(전역 싱글톤)이 <code>ThreadManager</code>/<code>GlobalQueue</code>/<code>JobTimer</code>/<code>SendBufferManager</code>를 한곳에 모아 제공합니다.</li>
+    <li>기능 플래그(<code>REFACTORING_JOB_V1</code>, <code>ADD_LOGGING_SYSTEM_V1</code>, <code>ADD_EXECUTION_TIMER</code> 등)로 구현 버전을 <code>#ifdef</code>로 전환합니다.</li>
+  </ul>
+
+  <!-- ===================== 11 ===================== -->
+  <h2 id="s11">11. 4,000 동접 관점 — 핵심 장점 &amp; 체크포인트</h2>
+
+  <div class="box good">
+    <span class="t">잘 되어 있는 것</span>
+    <ul>
+      <li>✅ IOCP + 소수 워커 스레드로 대규모 동접 수용.</li>
+      <li>✅ Job(액터) 모델로 컨텐츠 락-프리 → 데드락/레이스 위험 최소.</li>
+      <li>✅ ObjectPool(SLIST 락프리) + SendBuffer(TLS)로 할당 비용/힙 경합 제거.</li>
+      <li>✅ Scatter-Gather 송신으로 시스템 콜 절감.</li>
+    </ul>
+  </div>
+
+  <div class="box warn">
+    <span class="t">확장 시 살펴볼 점</span>
+    <ul>
+      <li>⚠️ 현재 월드가 <b>단일 <code>GRoom</code></b> 입니다. 4천 명이 한 Room이면 그 JobQueue를 한 번에 한 스레드만 처리하므로 <b>CPU 한 코어가 상한</b>이 됩니다 → 존/채널 분할(Room 다중화)로 병렬도를 올려야 합니다. <b>(가장 큰 확장 포인트)</b></li>
+      <li>⚠️ <code>Broadcast</code>가 Room 내 전원 루프 → 대형 Room에서는 관심 영역(AOI/Sector) 분할 권장.</li>
+      <li>⚠️ 워커 스레드 수(5)·<code>maxSessionCount</code>(현재 1000)는 목표 동접에 맞춰 재조정 필요.</li>
+    </ul>
+  </div>
+
+  <footer>
+    이 문서의 다이어그램은 <a href="https://mermaid.js.org/" target="_blank" rel="noreferrer">Mermaid.js</a>로 렌더링됩니다(인터넷 연결 필요).
+    소스 코드 기준 자동 작성 · 갱신이 필요하면 다시 요청하세요.
+  </footer>
+
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    securityLevel: 'loose',
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>
