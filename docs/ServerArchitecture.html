@@ -49,14 +49,12 @@
     font-family: "Cascadia Code", "Consolas", "D2Coding", monospace;
     color: #e6d28b;
   }
-  /* callout boxes */
   .box { border-radius: 10px; padding: 16px 20px; margin: 20px 0; border: 1px solid var(--border); background: var(--panel); }
   .box.summary { border-left: 4px solid var(--accent); }
   .box.star { border-left: 4px solid var(--accent2); background: #221d12; }
   .box.warn { border-left: 4px solid var(--red); background: #251618; }
   .box.good { border-left: 4px solid var(--green); background: #15231a; }
   .box .t { font-weight: 700; margin-bottom: 6px; display:block; }
-  /* TOC */
   nav.toc {
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 12px; padding: 18px 24px; margin: 28px 0;
@@ -64,24 +62,20 @@
   nav.toc b { display:block; margin-bottom: 8px; color:#fff; }
   nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 36px; }
   nav.toc li { margin: 4px 0; break-inside: avoid; }
-  /* tables */
   table { border-collapse: collapse; width: 100%; margin: 18px 0; font-size: .92rem; }
   th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
   th { background: var(--panel2); color: #fff; }
   tr:nth-child(even) td { background: rgba(255,255,255,.02); }
-  /* mermaid */
   .diagram {
     background: #f7f9fc; border: 1px solid var(--border); border-radius: 12px;
     padding: 18px; margin: 22px 0; overflow-x: auto; text-align: center;
   }
-  .diagram pre.mermaid { margin: 0; }
-  .cap { color: var(--muted); font-size: .85rem; margin-top: -10px; margin-bottom: 22px; }
+  .diagram pre.mermaid { margin: 0; background: transparent; border: 0; }
   pre.ascii {
     background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
     padding: 16px; overflow-x: auto; font-family: "Cascadia Code","Consolas",monospace;
     font-size: .82rem; line-height: 1.45; color: #b9c4d0;
   }
-  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
   .kbd { color: var(--accent2); font-weight: 700; }
   .tag { display:inline-block; background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:1px 8px; font-size:.78rem; color:var(--muted); margin-left:6px; }
   ul li, ol li { margin: 6px 0; }
@@ -127,13 +121,12 @@
   <pre class="mermaid">
 flowchart TB
     Client["게임 클라이언트 (~4,000)"]
-    OS["Windows IOCP
-(I/O Completion Port)"]
-    Client &lt;--&gt;|TCP| OS
+    OS["Windows IOCP<br/>(I/O Completion Port)"]
+    Client -->|"TCP 요청"| OS
 
     subgraph ENGINE["Library (엔진)"]
         direction TB
-        subgraph WT["워커 스레드 풀 (5개) — DoWorkerJob 루프"]
+        subgraph WT["워커 스레드 풀 (5개)"]
             T1["Thread"]
             T2["Thread"]
             T3["Thread"]
@@ -141,16 +134,12 @@ flowchart TB
             T5["Thread"]
         end
         subgraph NET["① 네트워크 계층"]
-            ACC["Accepter
-(접속 수락)"]
-            SES["Session / PacketSession
-(송수신 · 패킷 조립)"]
+            ACC["Accepter<br/>(접속 수락)"]
+            SES["Session / PacketSession<br/>(송수신 · 패킷 조립)"]
         end
         subgraph JOB["② Job 계층 (액터 모델)"]
-            GQ["GlobalQueue
-(처리할 JobQueue 모음)"]
-            JT["JobTimer
-(예약/주기 작업)"]
+            GQ["GlobalQueue<br/>(처리할 JobQueue 모음)"]
+            JT["JobTimer<br/>(예약/주기 작업)"]
         end
         subgraph MEM["③ 메모리"]
             OP["ObjectPool (SLIST 락프리)"]
@@ -159,15 +148,14 @@ flowchart TB
     end
 
     subgraph GAME["GameServer (컨텐츠)"]
-        ROOM["Room = JobQueue
-(게임 월드/존)"]
+        ROOM["Room = JobQueue<br/>(게임 월드/존)"]
         OBJ["Player / Creature / Object"]
         ROOM --> OBJ
     end
 
     OS --> WT
     WT --> NET
-    NET --> |"패킷 → DoAsync"| JOB
+    NET -->|"패킷 → DoAsync"| JOB
     JOB --> ROOM
     NET -.사용.-> MEM
     ROOM -.사용.-> MEM
@@ -223,17 +211,13 @@ flowchart TB
   <pre class="mermaid">
 flowchart LR
     subgraph MAIN["메인 스레드"]
-        M["MainThreadLoopIocpCore
-Dispatch(10) — 로그 시스템"]
+        M["MainThreadLoopIocpCore<br/>Dispatch(10) — 로그 시스템"]
     end
     subgraph WORKERS["워커 스레드 5개 (동일 루프 반복)"]
         direction TB
-        S1["① IocpCore-&gt;Dispatch(10)
-네트워크 I/O → 패킷 → 인게임 로직"]
-        S2["② DistributeReservedJobs()
-JobTimer: 시간 된 예약 작업 배달"]
-        S3["③ DoGlobalQueueWork()
-GlobalQueue에서 JobQueue 꺼내 실행"]
+        S1["① IocpCore-&gt;Dispatch(10)<br/>네트워크 I/O → 패킷 → 인게임 로직"]
+        S2["② DistributeReservedJobs()<br/>JobTimer: 시간 된 예약 작업 배달"]
+        S3["③ DoGlobalQueueWork()<br/>GlobalQueue에서 JobQueue 꺼내 실행"]
         S1 --> S2 --> S3 --> S1
     end
   </pre>
@@ -255,20 +239,19 @@ sequenceDiagram
     participant W as 워커 스레드
     participant S as Session
     participant H as PacketHandler
-    participant R as Room (JobQueue)
-    participant Other as 다른 플레이어
-
+    participant R as Room
+    participant O as 다른 플레이어
     C->>OS: TCP 데이터 전송
     OS-->>W: GetQueuedCompletionStatus (RECV 완료)
     W->>S: Dispatch → ProcessRecv
     S->>S: RecvBuffer에 누적
-    S->>S: OnRecv: [size][id][data] 단위로 패킷 분리
+    S->>S: OnRecv (size·id·data 단위로 패킷 분리)
     S->>H: OnRecvPacket → HandlePacket (id로 분기)
-    H->>R: GRoom->DoAsync(&Room::HandleMove, packet)
+    H->>R: GRoom.DoAsync(Room::HandleMove, packet)
     Note over R: 지금 실행 X — 일감만 큐에 PUSH
     R-->>W: (다른/같은 워커가) GlobalQueue 통해 Execute
     R->>R: HandleMove 실행 (락 없음)
-    R->>Other: Broadcast(S_Move) → 각 Session->Send
+    R->>O: Broadcast(S_Move) → 각 Session.Send
     S->>S: RegisterRecv (다음 수신 다시 걸기)
   </pre>
   </div>
@@ -295,24 +278,17 @@ sequenceDiagram
   <div class="diagram">
   <pre class="mermaid">
 flowchart TD
-    A["여러 스레드가 Room->DoAsync(...) 호출"] --> B["Push(job)
-_jobCount.fetch_add(1)"]
-    B --> C{"이전 카운트 == 0?
-(내가 첫 일감을 넣었나)"}
-    C --> |예| D["이 JobQueue를
-GlobalQueue에 등록"]
-    C --> |아니오| E["등록 안 함
-(이미 누군가 처리 중/예정)"]
-    D --> F["워커가 GlobalQueue에서 꺼내
-Execute() 시작"]
+    A["여러 스레드가 Room.DoAsync(...) 호출"] --> B["Push(job)<br/>_jobCount.fetch_add(1)"]
+    B --> C{"이전 카운트 == 0?<br/>(내가 첫 일감을 넣었나)"}
+    C -->|예| D["이 JobQueue를<br/>GlobalQueue에 등록"]
+    C -->|아니오| E["등록 안 함<br/>(이미 누군가 처리 중/예정)"]
+    D --> F["워커가 GlobalQueue에서 꺼내<br/>Execute() 시작"]
     F --> G["PopAll → 쌓인 Job 전부 실행"]
-    G --> H{"_jobCount -= 처리수
-== 0 ?"}
-    H --> |"예, 남은 일 없음"| I["종료 (큐 비활성)"]
-    H --> |"아니오, 새 일감 들어옴"| J{"시간예산(64ms) 초과?"}
-    J --> |아니오| G
-    J --> |예| K["GlobalQueue에 다시 등록
-(다른 일도 양보) → break"]
+    G --> H{"_jobCount 차감 후<br/>0 이 되었나?"}
+    H -->|"예 (남은 일 없음)"| I["종료 — 큐 비활성"]
+    H -->|"아니오 (새 일감 들어옴)"| J{"시간예산 64ms 초과?"}
+    J -->|아니오| G
+    J -->|예| K["GlobalQueue에 다시 등록<br/>(다른 일도 양보)"]
     K --> F
   </pre>
   </div>
@@ -343,19 +319,14 @@ Execute() 시작"]
   <div class="diagram">
   <pre class="mermaid">
 flowchart TD
-    L["로직: MakeSendBuffer(packet)"] --> SBO["SendBufferManager.Open()
-TLS Chunk에서 잘라 씀"]
-    SBO --> SND["Session::Send(sendBuffer)
-_sendQueue.push (concurrent_queue)"]
+    L["로직: MakeSendBuffer(packet)"] --> SBO["SendBufferManager.Open()<br/>TLS Chunk에서 잘라 씀"]
+    SBO --> SND["Session.Send(sendBuffer)<br/>_sendQueue.push (concurrent_queue)"]
     SND --> RS["RegisterSend()"]
-    RS --> CAS{"InterlockedCompareExchange
-_sendRegistered 0→1 성공?"}
-    CAS --> |"실패(이미 전송 중)"| WAIT["대기 — 다음 번에 함께 전송"]
-    CAS --> |성공| GATHER["_sendQueue 비우며
-WSABUF 배열로 모음 (Scatter-Gather)"]
+    RS --> CAS{"_sendRegistered<br/>0→1 변경 성공?"}
+    CAS -->|"실패 (이미 전송 중)"| WAIT["대기 — 다음 번에 함께 전송"]
+    CAS -->|성공| GATHER["_sendQueue 비우며<br/>WSABUF 배열로 모음 (Scatter-Gather)"]
     GATHER --> WSASEND["WSASend (한 번에 여러 버퍼 전송)"]
-    WSASEND --> |완료 통보| PS["ProcessSend
-_sendRegistered=0 → 남은 거 있으면 다시 전송"]
+    WSASEND -->|완료 통보| PS["ProcessSend<br/>플래그 해제 → 남은 거 있으면 다시 전송"]
   </pre>
   </div>
 
@@ -375,15 +346,12 @@ _sendRegistered=0 → 남은 거 있으면 다시 전송"]
   <div class="diagram">
   <pre class="mermaid">
 flowchart LR
-    AL["Allocate()"] --> POP["SLIST에서 Pop
-(락프리)"]
+    AL["Allocate()"] --> POP["SLIST에서 Pop<br/>(락프리)"]
     POP --> Q{"풀에 있나?"}
-    Q --> |있음| REUSE["재사용 (placement new)"]
-    Q --> |없음| NEW["_aligned_malloc 한 번만
-Capacity++"]
+    Q -->|있음| REUSE["재사용 (placement new)"]
+    Q -->|없음| NEW["_aligned_malloc 한 번만<br/>Capacity++"]
     FR["Free()"] --> DTOR["소멸자 호출"]
-    DTOR --> PUSH["SLIST에 Push
-(실제 free 안 함, 풀에 보관)"]
+    DTOR --> PUSH["SLIST에 Push<br/>(실제 free 안 함, 풀에 보관)"]
   </pre>
   </div>
 
@@ -401,15 +369,11 @@ Capacity++"]
   <div class="diagram">
   <pre class="mermaid">
 flowchart TD
-    RES["JobQueue::DoTimer(100ms, &Room::UpdateTick)"] --> PQ["JobTimer: priority_queue에
-(실행시각, JobData) 예약"]
-    LOOP["워커 루프 ②
-DistributeReservedJobs(now)"] --> CHK{"실행시각 &lt;= now?"}
-    CHK --> |예| DISP["해당 owner JobQueue에
-Push → 곧 Execute"]
-    CHK --> |아니오| SKIP["대기"]
-    DISP --> AGAIN["UpdateTick 안에서 또 100ms 뒤로
-자기 예약 → 주기 반복"]
+    RES["DoTimer(100ms, Room::UpdateTick)"] --> PQ["JobTimer: priority_queue에<br/>(실행시각, JobData) 예약"]
+    LOOP["워커 루프 ②<br/>DistributeReservedJobs(now)"] --> CHK{"실행시각 &lt;= now?"}
+    CHK -->|예| DISP["해당 owner JobQueue에<br/>Push → 곧 Execute"]
+    CHK -->|아니오| SKIP["대기"]
+    DISP --> AGAIN["UpdateTick 안에서 또 100ms 뒤로<br/>자기 예약 → 주기 반복"]
   </pre>
   </div>
 
@@ -429,16 +393,15 @@ sequenceDiagram
     participant Svc as ServerService
     participant Sess as Session
     participant Room as Room
-
     Note over A: 시작 시 maxSessionCount 만큼 AcceptEx 미리 걸어둠
     A->>Sess: CreateSession (IOCP 등록)
     A->>A: AcceptEx 대기
-    Note over A: 클라 접속!
-    A->>Sess: ProcessConnect → _connected=true
+    Note over A: 클라 접속
+    A->>Sess: ProcessConnect → connected=true
     Sess->>Svc: AddSession
     Sess->>Sess: OnConnected (GameSessionManager 등록)
     Sess->>Sess: RegisterRecv (수신 시작)
-    Note over Sess: ... 플레이 중 (C_EnterGame → Room 입장) ...
+    Note over Sess: 플레이 중 (C_EnterGame → Room 입장)
     Sess->>Room: 접속 종료 시 DoAsync(HandleLeaveObject)
     Sess->>Svc: ReleaseSession
   </pre>
@@ -511,7 +474,7 @@ Common/JobDefine/  기능 토글 매크로(#define)로 리팩토링 버전 관�
     startOnLoad: true,
     theme: 'default',
     securityLevel: 'loose',
-    flowchart: { curve: 'basis', useMaxWidth: true },
+    flowchart: { useMaxWidth: true },
     sequence: { useMaxWidth: true }
   });
 </script>
